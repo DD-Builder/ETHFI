@@ -1,6 +1,6 @@
 # ethfi.xyz — Design
 
-Date: 2026-12-08 · Status: draft for owner approval
+Date: 2026-12-08 · Status: approved 2026-12-08 (homepage look to be reviewed first)
 
 ## Intent
 
@@ -90,6 +90,17 @@ this build.
   `prefers-reduced-motion` (static render instead).
 - Quality bar: responsive from phone to desktop, accessible contrast (WCAG AA),
   Lighthouse performance ≥ 90.
+
+## Operator (owner-decided)
+
+The site is run by **Dinosaur Dog, LLC**. About, privacy (data controller) and
+/domain name the company, not the owner personally. Verifiable credential:
+Dinosaur Dog was among the 86 members announced by the Enterprise Ethereum
+Alliance on 2017-05-22 (entethalliance.org). Phrase it as "an early member of
+the Enterprise Ethereum Alliance (2017)" with a link to that announcement —
+not "charter"/"founding" member (the founding cohort was February 2017) and
+not current membership unless the owner confirms it. Contact is a role address
+(e.g. hello@ethfi.xyz) via Cloudflare Email Routing.
 
 ## Pages (v1)
 
