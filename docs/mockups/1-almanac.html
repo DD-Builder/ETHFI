@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ethfi Almanac — Concept 1</title>
+<style>
+@font-face{font-family:Fraktur;src:url(fonts/fraktur.woff2) format("woff2")}
+@font-face{font-family:Old;src:url(fonts/oldstd.woff2) format("woff2")}
+@font-face{font-family:Old;font-style:italic;src:url(fonts/oldstd-italic.woff2) format("woff2")}
+@font-face{font-family:Old;font-weight:700;src:url(fonts/oldstd-bold.woff2) format("woff2")}
+@font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Fraunces;font-style:italic;src:url(fonts/fraunces-italic.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:JBMono;src:url(fonts/jbmono.woff2) format("woff2");font-weight:100 800}
+:root{--paper:#EFE9DC;--ink:#1A1814;--grey:#6A645A;--red:#B3261E;--rule:#1A1814}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#D9D1C0}
+body{max-width:1360px;margin:24px auto;background:var(--paper);color:var(--ink);font:400 15.5px/1.5 Fraunces,Georgia,serif;font-variation-settings:"opsz" 12;padding:28px 44px 40px;box-shadow:0 1px 0 #c9c0ad,0 20px 60px -30px rgba(40,30,10,.35);position:relative}
+body::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sc{font-family:Archivo,sans-serif;font-stretch:75%;text-transform:uppercase;letter-spacing:.09em;font-size:11px;font-weight:600}
+.mono{font-family:JBMono,monospace;font-feature-settings:"zero"}
+/* masthead */
+.ears{display:grid;grid-template-columns:200px 1fr 200px;align-items:center;gap:20px}
+.ear{border:1px solid var(--ink);padding:8px 10px;font-size:12px;line-height:1.35}
+.ear b{display:block;font:700 13px Old,serif}
+.mast{text-align:center;font:400 104px/1 Fraktur,serif;letter-spacing:.01em;padding:4px 0 2px}
+.mast small{display:block;font:italic 17px Old,serif;letter-spacing:.02em;margin-top:2px}
+.dateline{display:flex;justify-content:space-between;border-top:3px double var(--rule);border-bottom:1px solid var(--rule);padding:7px 2px;margin-top:14px}
+.dateline .ed{color:var(--red)}
+.press{display:inline-block}
+.press.hit{animation:press .9s}
+@keyframes press{0%{transform:scale(1.25);color:var(--red)}100%{transform:none}}
+.nav{display:flex;justify-content:center;gap:34px;border-bottom:3px double var(--rule);padding:7px 0}
+.nav a{color:var(--ink);text-decoration:none}
+.nav a:hover{color:var(--red)}
+/* ticker */
+.ticker{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--rule);padding:6px 0;font-size:12.5px}
+.ticker div{display:inline-block;animation:tk 50s linear infinite}
+.ticker span{margin-right:42px}
+.ticker em{font-style:normal;color:var(--red)}
+@keyframes tk{to{transform:translateX(-50%)}}
+/* grid */
+.front{display:grid;grid-template-columns:1fr 2.15fr 1fr;gap:0;margin-top:18px}
+.front>div{padding:0 22px}
+.front>div+div{border-left:1px solid var(--rule)}
+.front>div:first-child{padding-left:0}.front>div:last-child{padding-right:0}
+.kicker{color:var(--red);margin-bottom:6px}
+h1{font:700 64px/0.98 Old,serif;letter-spacing:-.015em;text-align:center}
+h1 i{font-weight:400}
+.deck{font:italic 21px/1.35 Old,serif;text-align:center;margin:14px auto 14px;max-width:34ch;color:#2f2b25}
+.byline{text-align:center;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:5px 0;margin-bottom:14px}
+.cols{column-count:2;column-gap:26px;column-rule:1px solid #b9b09d;text-align:justify;hyphens:auto}
+.cols p{margin-bottom:.7em;text-indent:1.2em}
+.cols p:first-child{text-indent:0}
+.cols p:first-child::first-letter{float:left;font:700 64px/.8 Old,serif;padding:6px 8px 0 0;color:var(--red)}
+.cont{font-style:italic;color:var(--grey);font-size:13px}
+h2{font:700 25px/1.08 Old,serif;margin:4px 0 8px}
+h3{font:700 19px/1.12 Old,serif;margin:2px 0 6px}
+.box{border:1px solid var(--ink);padding:12px 14px;margin-bottom:18px}
+.box.dbl{border:3px double var(--ink)}
+.wx{display:flex;gap:14px;align-items:center}
+.wx svg{flex:none}
+.wx .big{font:700 46px/1 Old,serif}
+.wx .big small{font:400 14px Archivo;font-stretch:75%;letter-spacing:.08em;text-transform:uppercase;margin-left:4px}
+.wx p{font-size:14px;line-height:1.35}
+.spark{display:flex;align-items:flex-end;gap:2px;height:44px;margin:12px 0 4px;border-bottom:1px solid var(--ink)}
+.spark i{flex:1;background:var(--ink);transition:height .6s}
+.spark i:last-child{background:var(--red)}
+.legend{display:flex;justify-content:space-between;color:var(--grey)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;border-bottom:1px solid var(--ink);padding:3px 0}
+th:not(:first-child),td:not(:first-child){text-align:right}
+td{padding:4px 0;border-bottom:1px dotted #a69d8a}
+td b{font:700 14px Old,serif}
+.notice{background:var(--ink);color:var(--paper);padding:14px 16px;margin-bottom:18px}
+.notice h3{color:var(--paper);font-size:22px}
+.notice p{font-size:14px}
+.quote{font:italic 22px/1.3 Old,serif;border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:12px 0;margin:6px 0 18px;text-align:center}
+.lower{display:grid;grid-template-columns:repeat(4,1fr);border-top:3px double var(--rule);margin-top:24px;padding-top:14px}
+.lower>div{padding:0 18px}
+.lower>div+div{border-left:1px solid var(--rule)}
+.lower>div:first-child{padding-left:0}
+.lower p{font-size:14.5px;text-align:justify;hyphens:auto}
+.lower a{color:var(--red);font:italic 14px Old,serif;text-decoration:none}
+.colophon{border-top:1px solid var(--rule);margin-top:24px;padding-top:10px;display:flex;justify-content:space-between;color:var(--grey);font-size:12.5px}
+.ill{display:block;margin:8px auto 12px}
+</style>
+</head>
+<body>
+<div class="ears">
+  <div class="ear"><b>Network Weather</b><span id="ear1">Fair · gas 0.51 gwei</span></div>
+  <div class="mast">The ethfi Almanac<small>Ethereum, plainly explained — independent &amp; free to read</small></div>
+  <div class="ear" style="text-align:right"><b>Today's Ether</b><span class="mono" id="ear2">$3,188.95 ▲1.84%</span></div>
+</div>
+<div class="dateline sc"><span>Vol. I</span><span>Tuesday, December 8, 2026</span><span class="ed">Edition No. <span class="press mono" id="ed">24,137,527</span> · a new edition every block</span><span>Price: free</span></div>
+<div class="nav sc"><a href="#">Front Page</a><a href="#">Staking Tables</a><a href="#">Gas &amp; Fees</a><a href="#">The Guides</a><a href="#">Notices</a><a href="#">About the Almanac</a></div>
+<div class="ticker sc"><div id="tk"></div></div>
+
+<div class="front">
+  <div>
+    <div class="sc kicker">Network Weather</div>
+    <div class="box dbl">
+      <div class="wx">
+        <svg width="62" height="62" viewBox="0 0 62 62"><g stroke="#1A1814" stroke-width="1.6" fill="none"><circle cx="31" cy="31" r="11"/><g id="rays"></g></g></svg>
+        <div><div class="big"><span id="gw">0.51</span><small>gwei</small></div><p><b>Fair and quiet.</b> Sending ETH costs about <span id="send">3¢</span>.</p></div>
+      </div>
+      <div class="spark" id="spark"></div>
+      <div class="legend sc"><span>Last 24 blocks</span><span>now</span></div>
+    </div>
+    <div class="sc kicker">Staking Tables</div>
+    <div class="box">
+      <table><thead><tr class="sc"><th>Token</th><th>Yield</th><th>Deposits</th></tr></thead><tbody id="st"></tbody></table>
+      <p class="sc" style="margin-top:8px;color:var(--grey)">DefiLlama · 14 min ago · Never guaranteed</p>
+    </div>
+  </div>
+
+  <div>
+    <div class="sc kicker" style="text-align:center">The Lead · A Guide for Beginners</div>
+    <h1>What Ethereum <i>actually</i> is, and why it is worth understanding</h1>
+    <p class="deck">A shared computer that no one owns, kept honest by thousands of strangers — explained without the hype.</p>
+    <div class="byline sc">By the Almanac staff · 6 minute read · Last reviewed December 2026</div>
+    <svg class="ill" width="520" height="120" viewBox="0 0 520 120"><g fill="none" stroke="#1A1814" stroke-width="1.2" id="engr"></g></svg>
+    <div class="cols">
+      <p>Ethereum is often described as a cryptocurrency, but that undersells it. It is better understood as a single computer, run in thousands of places at once, whose memory anyone can read and whose rules no single party can change. Ether, the currency, is simply how people pay that computer to do work.</p>
+      <p>Every twelve seconds the network agrees on a new page of its ledger — a "block." The number at the top of this page is the latest one; it changes while you read. Each block records who sent what to whom, and which programs ran.</p>
+      <p>Those programs, called smart contracts, are what make Ethereum different. They let strangers trade, lend and build without a middleman, which is powerful — and, as our guides explain, also where most of the risk lives.</p>
+      <p class="cont">Continued in "Start Here," the first of seven guides →</p>
+    </div>
+  </div>
+
+  <div>
+    <div class="notice">
+      <div class="sc" style="color:#E9B9A8;margin-bottom:4px">Public Notice</div>
+      <h3>No one from the Almanac will ever ask for your recovery phrase.</h3>
+      <p>Not by email, not by message, not to "verify" your wallet. Anyone who asks is a thief.</p>
+    </div>
+    <div class="sc kicker">The Guides</div>
+    <h2>Protect your recovery phrase</h2>
+    <p style="font-size:14.5px;text-align:justify;hyphens:auto;margin-bottom:14px">Twelve or twenty-four words stand between you and your savings. Where to keep them, and the mistakes that cost people everything.</p>
+    <h2>How to spot a wallet drainer</h2>
+    <p style="font-size:14.5px;text-align:justify;hyphens:auto;margin-bottom:14px">Modern scams rarely look like scams. The four tells that give them away.</p>
+    <div class="quote">"Understand it before you own it."</div>
+    <p class="sc" style="color:var(--grey)">The Almanac is independent and is not affiliated with ether.fi or any exchange.</p>
+  </div>
+</div>
+
+<div class="lower">
+  <div><div class="sc kicker">Self-Custody</div><h3>Choosing and setting up a hardware wallet</h3><p>Why a small device beats an app, and how to set one up without a single shortcut.</p><a href="#">Read the guide →</a></div>
+  <div><div class="sc kicker">Staking</div><h3>Staking and restaking, honestly explained</h3><p>Where the yield comes from, and the risks the advertisements leave out.</p><a href="#">Read the guide →</a></div>
+  <div><div class="sc kicker">Exchanges</div><h3>Choosing an exchange you can trust</h3><p>Licences, custody, fees — what to check before you deposit a dollar.</p><a href="#">Read the guide →</a></div>
+  <div><div class="sc kicker">Taxes</div><h3>Crypto taxes in the United States, the basics</h3><p>What counts as a taxable event, and the new forms arriving in your mailbox.</p><a href="#">Read the guide →</a></div>
+</div>
+<div class="colophon sc"><span>Published by Dinosaur Dog, LLC · an early member of the Enterprise Ethereum Alliance (2017)</span><span>How we earn · Disclaimer · Privacy</span></div>
+
+<script src="shared.js"></script>
+<script>
+// staking table
+document.getElementById('st').innerHTML=MOCK.yields.map(y=>`<tr><td><b>${y.token}</b> <span style="color:var(--grey);font-size:12px">${y.protocol}</span></td><td class="mono">${y.apy.toFixed(2)}%</td><td class="mono">${y.tvl}</td></tr>`).join('');
+// engraving: block chain illustration
+const g=document.getElementById('engr');let s='';
+for(let i=0;i<9;i++){const x=12+i*56;s+=`<rect x="${x}" y="34" width="44" height="52"/>`;for(let k=0;k<8;k++)s+=`<line x1="${x+4}" y1="${40+k*6}" x2="${x+40-(k*7%19)}" y2="${40+k*6}" stroke-width=".6"/>`;if(i<8)s+=`<line x1="${x+44}" y1="60" x2="${x+56}" y2="60"/>`;}
+for(let k=0;k<40;k++)s+=`<line x1="${k*13}" y1="104" x2="${k*13+9}" y2="98" stroke-width=".5"/>`;
+g.innerHTML=s+'<line x1="0" y1="106" x2="520" y2="106"/>';
+// weather icon rays
+const rays=document.getElementById('rays');
+function setRays(gw){const n=gw<0.6?12:gw<1.2?8:4;let r='';for(let i=0;i<n;i++){const a=i/n*Math.PI*2;r+=`<line x1="${31+Math.cos(a)*15}" y1="${31+Math.sin(a)*15}" x2="${31+Math.cos(a)*22}" y2="${31+Math.sin(a)*22}"/>`}rays.innerHTML=r}
+// spark
+const sp=document.getElementById('spark');const hist=MOCK.history(23);
+function drawSpark(){const m=Math.max(...hist.map(h=>h.base));sp.innerHTML=hist.map(h=>`<i style="height:${h.base/m*100}%"></i>`).join('')}
+// ticker
+function ticker(e){const items=[`Block <em>${fmt.n(e.block)}</em> sealed`,`Gas ${fmt.gwei(e.base)} gwei`,`Ether ${fmt.usd(e.price)}`,`stETH yields 2.71%`,`rETH yields 2.63%`,`Reminder: never share your recovery phrase`,`Sending ETH costs ${fmt.usd(21000*e.base*1e-9*e.price)}`];const h=items.map(i=>`<span>✦ ${i}</span>`).join('');document.getElementById('tk').innerHTML=h+h}
+MOCK.on(e=>{hist.push(e);if(hist.length>24)hist.shift();drawSpark();setRays(e.base);ticker(e);
+ const ed=document.getElementById('ed');ed.textContent=fmt.n(e.block);ed.classList.remove('hit');void ed.offsetWidth;ed.classList.add('hit');
+ document.getElementById('gw').textContent=fmt.gwei(e.base);
+ const c=21000*e.base*1e-9*e.price;document.getElementById('send').textContent=c<1?Math.round(c*100)+'¢':fmt.usd(c);
+ document.getElementById('ear1').textContent=(e.base<0.6?'Fair':e.base<1.2?'Breezy':'Stormy')+' · gas '+fmt.gwei(e.base)+' gwei';
+ document.getElementById('ear2').textContent=fmt.usd(e.price)+' ▲1.84%'});
+MOCK.start(12000);
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ethfi — Concept 3 · The Block Quilt</title>
+<style>
+@font-face{font-family:Bricolage;src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:Instrument;src:url(fonts/instrument.woff2) format("woff2")}
+@font-face{font-family:Instrument;font-style:italic;src:url(fonts/instrument-italic.woff2) format("woff2")}
+@font-face{font-family:JBMono;src:url(fonts/jbmono.woff2) format("woff2");font-weight:100 800}
+:root{--cream:#F3EBDC;--ink:#1B1A17;--ochre:#E1A23A;--terra:#C2502C;--teal:#1E5D58;--sky:#9DC4D3;--blush:#E8B8A2;--olive:#7C8A3E;--cobalt:#22489C}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font:400 17px/1.55 Bricolage,sans-serif}
+.mono{font-family:JBMono,monospace;font-feature-settings:"zero"}
+/* hero quilt */
+.hero{position:relative;height:100vh;min-height:720px;overflow:hidden;background:var(--ink)}
+#q{position:absolute;inset:0;width:100%;height:100%}
+.bar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:22px 34px;color:var(--cream);z-index:2}
+.logo{font:800 30px Bricolage;letter-spacing:-.05em}
+.bar nav a{color:var(--cream);text-decoration:none;font-weight:600;margin-left:26px;font-size:15px}
+.label{position:absolute;left:34px;bottom:34px;z-index:2;background:var(--cream);padding:30px 34px 28px;max-width:640px;box-shadow:12px 12px 0 var(--ink)}
+.label h1{font:800 76px/.9 Bricolage;letter-spacing:-.055em;font-stretch:80%}
+.label h1 i{font:italic 400 82px/.9 Instrument,serif;letter-spacing:-.02em;color:var(--terra)}
+.label p{margin-top:16px;font-size:18px;max-width:40ch}
+.label .row{display:flex;gap:10px;margin-top:20px}
+.btn{padding:13px 20px;font-weight:700;text-decoration:none;border:2px solid var(--ink);color:var(--ink);font-size:15px}
+.btn.p{background:var(--ink);color:var(--cream)}
+.legend{position:absolute;right:34px;bottom:34px;z-index:2;background:rgba(27,26,23,.86);color:var(--cream);padding:16px 18px;font-size:12px;width:300px;backdrop-filter:blur(6px)}
+.legend b{font-size:28px;font-weight:500;display:block;letter-spacing:-.02em}
+.legend .sw{display:flex;gap:3px;margin:10px 0 6px}
+.legend .sw i{flex:1;height:10px}
+.legend .k{display:flex;justify-content:space-between;opacity:.7}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stats div{border-top:1px solid rgba(243,235,220,.25);padding-top:6px}
+.stats span{opacity:.6;text-transform:uppercase;letter-spacing:.1em;font-size:10px}
+/* sections as color fields */
+.field{padding:110px 34px}
+.wide{max-width:1300px;margin:0 auto}
+.f-ochre{background:var(--ochre)}
+.f-teal{background:var(--teal);color:var(--cream)}
+.f-cream{background:var(--cream)}
+.big{font:800 120px/.86 Bricolage;letter-spacing:-.06em;font-stretch:78%}
+.big i{font:italic 400 128px/.86 Instrument,serif;letter-spacing:-.03em}
+.split{display:grid;grid-template-columns:1fr 1.25fr;gap:60px;align-items:end}
+.split p{font-size:20px;max-width:36ch}
+.ytable{margin-top:60px;border-top:3px solid var(--ink)}
+.yrow{display:grid;grid-template-columns:1.1fr 1fr 1fr 2.2fr;gap:20px;align-items:center;padding:22px 0;border-bottom:1.5px solid var(--ink)}
+.yrow .t{font:800 44px/1 Bricolage;letter-spacing:-.04em;font-stretch:80%}
+.yrow .a{font:800 44px/1 Bricolage;letter-spacing:-.04em;font-stretch:80%;text-align:right}
+.blocks{display:flex;gap:4px;height:34px}
+.blocks i{flex:1;background:var(--ink)}
+.blocks i.off{background:rgba(27,26,23,.18)}
+.blocks i.r{background:var(--terra)}
+.fine{margin-top:18px;font-size:13px}
+.guides{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:70px}
+.g{padding:30px 28px 34px;min-height:340px;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink)}
+.g:nth-child(1){background:var(--sky)}.g:nth-child(2){background:var(--blush)}.g:nth-child(3){background:var(--cream)}
+.g h3{font:800 40px/.95 Bricolage;letter-spacing:-.045em;font-stretch:80%}
+.g .n{font:italic 400 80px/1 Instrument,serif}
+.g p{font-size:15px;margin-top:10px}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:40px}
+.trust h4{font:800 26px/1 Bricolage;letter-spacing:-.03em;margin-bottom:10px}
+footer{background:var(--ink);color:var(--cream);padding:30px 34px;display:flex;justify-content:space-between;font-size:13px}
+</style>
+</head>
+<body>
+<section class="hero">
+  <canvas id="q"></canvas>
+  <div class="bar"><div class="logo">ethfi</div><nav><a href="#">Yields</a><a href="#">Gas</a><a href="#">Guides</a><a href="#">About</a></nav></div>
+  <div class="label">
+    <h1>Every block, <i>stitched</i> into one living quilt.</h1>
+    <p>Each patch is a real Ethereum block, sewn in as it happens. ethfi is a calm, independent place to understand the network — live data, honest yields, careful guides.</p>
+    <div class="row"><a class="btn p" href="#">Start here</a><a class="btn" href="#">Compare yields</a></div>
+  </div>
+  <div class="legend mono">
+    <div class="stats"><div><span>Block</span><b id="blk">—</b></div><div><span>Gas · gwei</span><b id="gas">—</b></div><div><span>ETH</span><b id="px">—</b></div><div><span>Send ETH</span><b id="cost">—</b></div></div>
+    patch size = how full the block was · color = gas vs. the last few minutes<div class="sw"><i style="background:#1E5D58"></i><i style="background:#9DC4D3"></i><i style="background:#7C8A3E"></i><i style="background:#E1A23A"></i><i style="background:#E8B8A2"></i><i style="background:#C2502C"></i></div>
+    <div class="k"><span>cheap gas</span><span>busy network</span></div>
+  </div>
+</section>
+
+<section class="field f-ochre">
+  <div class="wide">
+    <div class="split"><div class="big">Staking, <i>honestly.</i></div><p>Where the yield actually comes from, side by side. Live from DefiLlama, with the risks the ads leave out.</p></div>
+    <div class="ytable" id="yt"></div>
+    <p class="fine mono">Source: DefiLlama · updated 14 min ago · Yields vary and are never guaranteed · Red = restaking, which adds smart-contract and slashing risk.</p>
+  </div>
+</section>
+
+<section class="field f-teal">
+  <div class="wide">
+    <div class="split"><div class="big">Start <i>here.</i></div><p>Seven short guides. No jargon, no hype, nothing to buy. Read them in order and you'll know more than most people holding crypto.</p></div>
+    <div class="guides">
+      <div class="g"><div class="n">i.</div><div><h3>What Ethereum actually is</h3><p>A shared computer nobody owns · 6 min</p></div></div>
+      <div class="g"><div class="n">ii.</div><div><h3>Protect your recovery phrase</h3><p>The habit that matters most · 9 min</p></div></div>
+      <div class="g"><div class="n">iii.</div><div><h3>Spot a wallet drainer</h3><p>How modern scams work · 8 min</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="field f-cream">
+  <div class="wide">
+    <div class="big" style="font-size:96px">No wallet to connect. <i>Nothing</i> to sign.</div>
+    <div class="trust">
+      <div><h4>Independent</h4><p>Not affiliated with ether.fi or any exchange. Operated by Dinosaur Dog, LLC, an early member of the Enterprise Ethereum Alliance (2017).</p></div>
+      <div><h4>Honest about money</h4><p>Some links earn us a commission. They're always labelled, and every partner is listed on one page.</p></div>
+      <div><h4>Never your keys</h4><p>We will never ask for your recovery phrase, your funds, or a signature. Anyone who does is a thief.</p></div>
+    </div>
+  </div>
+</section>
+<footer><span>ethfi — Ethereum, plainly explained.</span><span>How we earn · Disclaimer · Privacy</span></footer>
+
+<script src="shared.js"></script>
+<script>
+document.getElementById('yt').innerHTML=MOCK.yields.map(y=>{const r=y.kind==='Restaking',n=Math.round(y.apy/3.5*24);return `<div class="yrow"><span class="t">${y.token}</span><span>${y.protocol}<br><span class="mono" style="font-size:13px">${y.kind} · ${y.tvl}</span></span><span class="a">${y.apy.toFixed(2)}%</span><span class="blocks">${Array.from({length:24},(_,i)=>`<i class="${i<n?(r?'r':''):'off'}"></i>`).join('')}</span></div>`}).join('');
+// quilt: binary-split layout, newest block takes the largest patch at top-left
+const C=document.getElementById('q'),x=C.getContext('2d');let W,H;
+function size(){const d=devicePixelRatio||1;W=C.clientWidth;H=C.clientHeight;C.width=W*d;C.height=H*d;x.setTransform(d,0,0,d,0,0)}size();addEventListener('resize',()=>{size();layout(true)});
+const PAL=['#1E5D58','#9DC4D3','#7C8A3E','#E1A23A','#E8B8A2','#C2502C'];
+const colFor=g=>{const v=blocks.map(b=>b.base).sort((a,b)=>a-b);const r=v.findIndex(x=>x>=g)/Math.max(1,v.length-1);return PAL[Math.min(5,Math.floor(r*6))]};
+let blocks=MOCK.history(40).reverse(); // newest first
+let rects=[];
+function split(list,x0,y0,w,h,depth,out){if(!list.length)return;if(list.length===1||w<40||h<40){out.push({b:list[0],x:x0,y:y0,w,h});return}
+ const total=list.reduce((s,b)=>s+.4+b.ratio,0);let acc=0,k=0;const first=list[0];const frac=Math.min(.62,Math.max(.22,(.4+first.ratio)/total*3.2));
+ if(w>=h){const w1=w*frac;out.push({b:first,x:x0,y:y0,w:w1,h});split(list.slice(1),x0+w1,y0,w-w1,h,depth+1,out)}
+ else{const h1=h*frac;out.push({b:first,x:x0,y:y0,w,h:h1});split(list.slice(1),x0,y0+h1,w,h-h1,depth+1,out)}}
+function layout(){const out=[];split(blocks,0,0,W,H,0,out);
+ const prev=new Map(rects.map(r=>[r.b.block,r]));
+ rects=out.map(r=>{const p=prev.get(r.b.block);return{...r,fx:p?p.x:r.x,fy:p?p.y:r.y,fw:p?p.w:0,fh:p?p.h:0,t0:performance.now()}})}
+layout();rects.forEach(r=>{r.fx=r.x;r.fy=r.y;r.fw=r.w;r.fh=r.h});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stitch(r){x.save();x.setLineDash([5,5]);x.strokeStyle='rgba(243,235,220,.55)';x.lineWidth=1;x.strokeRect(r.x+7,r.y+7,r.w-14,r.h-14);x.restore()}
+function pattern(r,c,i){x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();x.strokeStyle='rgba(27,26,23,.13)';x.lineWidth=1;
+ const kind=i%4;if(kind===0){for(let k=-r.h;k<r.w;k+=12){x.beginPath();x.moveTo(r.x+k,r.y);x.lineTo(r.x+k+r.h,r.y+r.h);x.stroke()}}
+ else if(kind===1){for(let yy=r.y+10;yy<r.y+r.h;yy+=14)for(let xx=r.x+10;xx<r.x+r.w;xx+=14){x.beginPath();x.arc(xx,yy,1.6,0,7);x.fillStyle='rgba(27,26,23,.16)';x.fill()}}
+ else if(kind===2){const cx=r.x+r.w/2,cy=r.y+r.h/2;for(let rr=8;rr<Math.max(r.w,r.h);rr+=14){x.beginPath();x.arc(cx,cy,rr,0,7);x.stroke()}}
+ x.restore()}
+function draw(now){x.fillStyle='#1B1A17';x.fillRect(0,0,W,H);
+ rects.forEach((r,i)=>{const k=Math.min(1,(now-r.t0)/1100),e=1-Math.pow(1-k,4);const R={x:r.fx+(r.x-r.fx)*e,y:r.fy+(r.y-r.fy)*e,w:r.fw+(r.w-r.fw)*e,h:r.fh+(r.h-r.fh)*e};
+  const c=colFor(r.b.base);x.fillStyle=c;x.fillRect(R.x+2,R.y+2,R.w-4,R.h-4);pattern({x:R.x+2,y:R.y+2,w:R.w-4,h:R.h-4},c,r.b.block);
+  if(R.w>60&&R.h>40)stitch(R);
+  if(R.w>110&&R.h>50){x.fillStyle='rgba(27,26,23,.75)';x.font='500 12px JBMono';x.fillText('#'+fmt.n(r.b.block),R.x+16,R.y+R.h-18)}
+  if(i===0&&k<1){x.fillStyle=`rgba(243,235,220,${(1-k)*.5})`;x.fillRect(R.x,R.y,R.w,R.h)}});
+ if(!reduce)requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+MOCK.on(e=>{blocks.unshift(e);if(blocks.length>40)blocks.pop();layout();
+ document.getElementById('blk').textContent=fmt.n(e.block);document.getElementById('gas').textContent=fmt.gwei(e.base);document.getElementById('px').textContent=fmt.usd(e.price);document.getElementById('cost').textContent=fmt.usd(21000*e.base*1e-9*e.price)});
+MOCK.start(12000);
+</script>
+</body>
+</html>

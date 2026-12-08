@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ethfi ET-1 Network Receiver — Concept 2</title>
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:JBMono;src:url(fonts/jbmono.woff2) format("woff2");font-weight:100 800}
+:root{--wall:#D8D5CE;--shell:#EDEBE6;--face:#F7F6F2;--dark:#2A2A28;--mid:#8B8A84;--orange:#F05A1A;--green:#4C9A6A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 0%,#E6E3DC,var(--wall) 70%);color:var(--dark);font:400 15px/1.55 Inter,sans-serif;min-height:100vh}
+.lbl{font:600 10.5px Archivo,sans-serif;font-stretch:90%;letter-spacing:.16em;text-transform:uppercase;color:var(--mid)}
+.mono{font-family:JBMono,monospace}
+.stage{max-width:1180px;margin:0 auto;padding:46px 30px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.brand{font:800 22px Archivo,sans-serif;font-stretch:110%;letter-spacing:-.02em}
+.brand span{color:var(--orange)}
+.top p{font:500 14px Inter;color:#55544f}
+/* device */
+.device{background:linear-gradient(180deg,#F3F1EC,#E6E3DD);border-radius:26px;padding:22px;box-shadow:0 1px 0 #fff inset,0 -2px 0 #cfccc4 inset,0 40px 70px -30px rgba(40,35,25,.45),0 8px 18px -8px rgba(40,35,25,.25)}
+.face{background:var(--face);border-radius:14px;display:grid;grid-template-columns:1.35fr 1fr;gap:0;box-shadow:0 0 0 1px #DAD7D0 inset}
+.left{padding:28px 30px;border-right:1px solid #E2DFD8}
+.right{padding:28px 30px;display:grid;grid-template-rows:auto 1fr auto}
+.row{display:flex;justify-content:space-between;align-items:center}
+.led{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(76,154,106,.18),0 0 10px rgba(76,154,106,.8);display:inline-block;margin-right:8px;vertical-align:middle}
+.led.blink{animation:bl .5s 2}
+@keyframes bl{50%{background:#D9F2E2}}
+/* split flap */
+.flaps{display:flex;gap:6px;margin:16px 0 8px}
+.flap{position:relative;width:58px;height:86px;perspective:300px;font:600 60px/86px JBMono,monospace;color:#F4F2EC;text-align:center}
+.flap.sep{width:22px;color:var(--dark);background:none}
+.flap.sep::after{display:none}
+.flap .half{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:#232321;border-radius:6px}
+.flap .t{top:0;border-radius:6px 6px 0 0}
+.flap .b{bottom:0;border-radius:0 0 6px 6px}
+.flap .b span{display:block;transform:translateY(-50%)}
+.flap .t span{display:block}
+.flap .half span{height:86px}
+.flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:#0e0e0d;z-index:5}
+.flap .ft{position:absolute;left:0;right:0;top:0;height:50%;overflow:hidden;background:#2b2b29;border-radius:6px 6px 0 0;transform-origin:bottom;z-index:4;backface-visibility:hidden}
+.flap .ft.go{animation:fl .32s ease-in forwards}
+@keyframes fl{to{transform:rotateX(-90deg)}}
+.cap{display:flex;justify-content:space-between}
+/* gauges */
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}
+.gauge{background:#EFEDE7;border-radius:12px;padding:16px 16px 12px;box-shadow:0 1px 2px rgba(0,0,0,.06) inset}
+.gauge svg{display:block;width:100%}
+.read{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
+.read b{font:500 26px JBMono,monospace;letter-spacing:-.02em}
+/* right */
+h1{font:800 50px/0.98 Archivo,sans-serif;font-stretch:72%;letter-spacing:-.01em;text-transform:uppercase;margin-top:14px}
+h1 em{font-style:normal;color:var(--orange)}
+.desc{color:#55544f;margin-top:14px;font-size:15.5px;max-width:34ch}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
+.key{text-align:center;text-decoration:none;color:var(--dark)}
+.key i{display:block;margin:0 auto 8px;width:56px;height:56px;border-radius:50%;background:linear-gradient(180deg,#FBFAF7,#E4E1DA);box-shadow:0 1px 0 #fff inset,0 3px 6px rgba(0,0,0,.14),0 0 0 1px #D2CFC7}
+.key.on i{background:radial-gradient(circle at 50% 40%,#FF7A3D,var(--orange));box-shadow:0 3px 8px rgba(240,90,26,.45),0 0 0 1px #D2541B}
+.key:hover i{transform:translateY(1px)}
+.grille{display:grid;grid-template-columns:repeat(26,1fr);gap:7px;margin-top:26px;opacity:.9}
+.grille b{aspect-ratio:1;border-radius:50%;background:#CFCBC3;box-shadow:0 1px 0 #fff}
+.grille b.lit{background:var(--orange);transition:background .2s}
+/* manual */
+.manual{display:grid;grid-template-columns:260px 1fr;gap:50px;margin-top:70px}
+.manual h2{font:800 34px/1 Archivo;font-stretch:72%;text-transform:uppercase}
+.chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.ch{background:var(--face);border-radius:12px;padding:20px;box-shadow:0 1px 0 #fff inset,0 10px 24px -16px rgba(0,0,0,.35)}
+.ch .n{font:800 46px/1 Archivo;font-stretch:62%;color:var(--orange)}
+.ch h3{font:700 18px/1.25 Inter;margin:30px 0 6px;letter-spacing:-.01em}
+.ch p{font-size:13.5px;color:#6a6963}
+.spec{margin-top:40px;background:var(--face);border-radius:12px;padding:6px 22px;box-shadow:0 1px 0 #fff inset,0 10px 24px -16px rgba(0,0,0,.35)}
+.spec>div{display:grid;grid-template-columns:110px 1fr 140px 90px 1fr;gap:18px;align-items:center;padding:14px 0;border-bottom:1px solid #E5E2DB;font-size:14px}
+.spec>div:last-child{border:none}
+.meter{height:6px;background:#E3E0D9;border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--dark)}
+.meter i.r{background:var(--orange)}
+footer{margin-top:50px;display:flex;justify-content:space-between;color:#6a6963;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="top"><div class="brand">ethfi<span>·</span>ET-1</div><p>Independent. Not affiliated with ether.fi or any exchange.</p></div>
+
+  <div class="device">
+    <div class="face">
+      <div class="left">
+        <div class="row"><span class="lbl"><span class="led" id="led"></span>Receiving · Ethereum mainnet</span><span class="lbl">Ch. 01</span></div>
+        <div class="flaps" id="flaps"></div>
+        <div class="cap"><span class="lbl">Latest block</span><span class="lbl">New block every ~12 s</span></div>
+        <div class="gauges">
+          <div class="gauge"><svg viewBox="0 0 220 120" id="g1"></svg><div class="read"><span class="lbl">Gas · gwei</span><b id="gv">—</b></div></div>
+          <div class="gauge"><svg viewBox="0 0 220 120" id="g2"></svg><div class="read"><span class="lbl">Block fullness</span><b id="fv">—</b></div></div>
+        </div>
+      </div>
+      <div class="right">
+        <div>
+          <div class="row"><span class="lbl">Model ET-1 · Network Receiver</span><span class="lbl mono" id="px">—</span></div>
+          <h1>Ethereum,<br>plainly <em>explained.</em></h1>
+          <p class="desc">A quiet instrument for understanding the network: live readings, honest yields, and a manual worth reading.</p>
+        </div>
+        <div class="keys">
+          <a class="key on" href="#"><i></i><span class="lbl">Start</span></a>
+          <a class="key" href="#"><i></i><span class="lbl">Yields</span></a>
+          <a class="key" href="#"><i></i><span class="lbl">Gas</span></a>
+          <a class="key" href="#"><i></i><span class="lbl">Guides</span></a>
+        </div>
+        <div class="grille" id="grille"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="manual">
+    <div><span class="lbl">Operating manual</span><h2 style="margin-top:10px">Read this first</h2><p style="color:#6a6963;margin-top:12px;font-size:14px">Seven short chapters. No jargon, no hype, nothing to buy.</p></div>
+    <div class="chapters">
+      <div class="ch"><div class="n">01</div><h3>What Ethereum actually is</h3><p>A shared computer nobody owns. 6 min.</p></div>
+      <div class="ch"><div class="n">02</div><h3>Protect your recovery phrase</h3><p>The habit that matters most. 9 min.</p></div>
+      <div class="ch"><div class="n">03</div><h3>Spot a wallet drainer</h3><p>How modern scams work. 8 min.</p></div>
+    </div>
+  </div>
+  <div class="manual" style="margin-top:50px">
+    <div><span class="lbl">Specification sheet</span><h2 style="margin-top:10px">Staking yields</h2><p style="color:#6a6963;margin-top:12px;font-size:14px">DefiLlama · 14 min ago. Yields vary and are never guaranteed. Orange = restaking (extra risk).</p></div>
+    <div class="spec mono" id="spec"></div>
+  </div>
+  <footer><span>Made by Dinosaur Dog, LLC — an early member of the Enterprise Ethereum Alliance (2017)</span><span>How we earn · Disclaimer · Privacy</span></footer>
+</div>
+<script src="shared.js"></script>
+<script>
+document.getElementById('spec').innerHTML=MOCK.yields.map(y=>{const r=y.kind==='Restaking';return `<div><b style="font:600 17px Inter">${y.token}</b><span>${y.protocol}</span><span class="lbl">${y.kind}</span><span>${y.apy.toFixed(2)}%</span><span class="meter"><i class="${r?'r':''}" style="width:${y.apy/3.5*100}%"></i></span></div>`}).join('');
+// grille
+const gr=document.getElementById('grille');gr.innerHTML='<b></b>'.repeat(26*4);const dots=[...gr.children];
+// split-flap
+const F=document.getElementById('flaps');let cur='';
+function mkFlap(ch){const d=document.createElement('div');d.className='flap'+(ch===','?' sep':'');if(ch===','){d.textContent=',';return d}d.innerHTML=`<div class="half t"><span>${ch}</span></div><div class="half b"><span>${ch}</span></div>`;d.dataset.c=ch;return d}
+function setFlaps(str){if(!cur){str.split('').forEach(c=>F.appendChild(mkFlap(c)));cur=str;return}
+ [...F.children].forEach((d,i)=>{const n=str[i];if(d.dataset.c===undefined||d.dataset.c===n)return;const old=d.dataset.c;
+  setTimeout(()=>{const ft=document.createElement('div');ft.className='ft';ft.innerHTML=`<span style="display:block;height:86px">${old}</span>`;d.appendChild(ft);
+   d.querySelector('.t span').textContent=n;requestAnimationFrame(()=>ft.classList.add('go'));setTimeout(()=>{d.querySelector('.b span').textContent=n;ft.remove()},320);d.dataset.c=n},i*45)});cur=str}
+// gauges
+function gauge(svg,val,max,ticks,col){let s='';const cx=110,cy=108,R=92;
+ for(let i=0;i<=40;i++){const a=Math.PI+i/40*Math.PI,l=i%5?6:12;s+=`<line x1="${cx+Math.cos(a)*R}" y1="${cy+Math.sin(a)*R}" x2="${cx+Math.cos(a)*(R-l)}" y2="${cy+Math.sin(a)*(R-l)}" stroke="${i>32?'#F05A1A':'#2A2A28'}" stroke-width="${i%5?1:1.6}"/>`}
+ ticks.forEach((t,i)=>{const a=Math.PI+i/(ticks.length-1)*Math.PI;s+=`<text x="${cx+Math.cos(a)*(R-26)}" y="${cy+Math.sin(a)*(R-26)+4}" font-family="JBMono" font-size="10" text-anchor="middle" fill="#8B8A84">${t}</text>`});
+ const a=Math.PI+Math.min(1,val/max)*Math.PI;svg.dataset.a=svg.dataset.a||Math.PI;
+ s+=`<g class="nd"><line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(+svg.dataset.a)*(R-8)}" y2="${cy+Math.sin(+svg.dataset.a)*(R-8)}" stroke="#F05A1A" stroke-width="2.2" stroke-linecap="round"/></g><circle cx="${cx}" cy="${cy}" r="7" fill="#2A2A28"/><circle cx="${cx}" cy="${cy}" r="2.5" fill="#F7F6F2"/>`;
+ svg.innerHTML=s;const ln=svg.querySelector('.nd line');let from=+svg.dataset.a,t0=performance.now();
+ (function an(now){const k=Math.min(1,(now-t0)/900),e=1-Math.pow(1-k,3)*Math.cos(k*6)*1;const cur=from+(a-from)*Math.min(1.08,e);ln.setAttribute('x2',cx+Math.cos(cur)*(R-8));ln.setAttribute('y2',cy+Math.sin(cur)*(R-8));if(k<1)requestAnimationFrame(an)})(t0);svg.dataset.a=a}
+const g1=document.getElementById('g1'),g2=document.getElementById('g2');
+MOCK.on(e=>{setFlaps(fmt.n(e.block));gauge(g1,e.base,2,['0','.5','1','1.5','2'],'');gauge(g2,e.ratio,1,['0','25','50','75','100'],'');
+ document.getElementById('gv').textContent=fmt.gwei(e.base);document.getElementById('fv').textContent=Math.round(e.ratio*100)+'%';
+ document.getElementById('px').textContent='ETH '+fmt.usd(e.price);
+ const led=document.getElementById('led');led.classList.remove('blink');void led.offsetWidth;led.classList.add('blink');
+ dots.forEach(d=>d.classList.remove('lit'));const lit=Math.round(e.ratio*dots.length);dots.slice(0,lit).forEach((d,i)=>setTimeout(()=>d.classList.add('lit'),i*6));setTimeout(()=>dots.forEach(d=>d.classList.remove('lit')),lit*6+1400)});
+MOCK.start(12000);
+setTimeout(()=>MOCK.history(1),1500);
+</script>
+</body>
+</html>
