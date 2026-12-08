@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ethfi — Option B · Signal</title>
+<style>
+@font-face{font-family:Grotesk;src:url(fonts/spacegrotesk.woff2) format("woff2");font-weight:300 700}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:JBMono;src:url(fonts/jbmono.woff2) format("woff2");font-weight:100 800}
+:root{--bg:#FAFAF7;--ink:#111312;--muted:#6B6F6C;--grid:#E3E4DF;--orange:#FF4F1A;--slate:#2F4B5A;--ice:#E8EEF0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:JBMono,ui-monospace,monospace;font-feature-settings:"zero"}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:72px;border-bottom:1px solid var(--ink)}
+.logo{font:700 26px/1 Grotesk,sans-serif;letter-spacing:-.04em;display:flex;align-items:center;gap:10px}
+.logo i{width:14px;height:14px;background:var(--orange);display:inline-block}
+nav{display:flex;gap:30px;font-size:14px;font-weight:500}
+nav a{color:var(--ink);text-decoration:none}
+.livepill{justify-self:end;font-size:12px;display:flex;align-items:center;gap:8px;border:1px solid var(--ink);padding:6px 12px;border-radius:999px}
+.blink{width:7px;height:7px;background:var(--orange);border-radius:50%;animation:b 1.2s steps(2) infinite}
+@keyframes b{50%{opacity:.2}}
+.hero{padding:56px 0 0}
+h1{font:600 128px/.9 Grotesk,sans-serif;letter-spacing:-.055em;max-width:12ch}
+h1 span{color:var(--orange)}
+.sub{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:36px;align-items:end}
+.sub p{font-size:20px;max-width:34ch;color:#2b2e2c}
+.sub .cta{justify-self:end;display:flex;gap:10px}
+.btn{padding:15px 22px;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink)}
+.btn.p{background:var(--orange);border-color:var(--orange);color:#fff}
+.scope{margin-top:48px;border:1px solid var(--ink);position:relative;height:300px;background:
+ linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 50px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/64px 100%,#fff}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%}
+.scope .lbl{position:absolute;top:12px;left:14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.scope .lbl b{color:var(--ink)}
+.readout{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ink);border-top:none}
+.readout>div{padding:20px 22px;border-right:1px solid var(--ink)}
+.readout>div:last-child{border:none}
+.readout .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.readout .v{font-size:40px;font-weight:500;letter-spacing:-.03em;margin-top:6px}
+.readout .v small{font-size:14px;color:var(--muted);margin-left:6px;letter-spacing:0}
+.tick{animation:t .9s ease-out}@keyframes t{0%{background:#FFE3D8}100%{background:transparent}}
+section{padding:72px 0 0}
+.h2row{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid var(--ink);padding-bottom:14px}
+h2{font:600 44px/1 Grotesk,sans-serif;letter-spacing:-.04em}
+.h2row a{color:var(--ink);font-weight:600;font-size:14px}
+.rows>div{display:grid;grid-template-columns:110px 1.2fr 1fr 2fr 110px;align-items:center;padding:16px 0;border-bottom:1px solid var(--grid);font-size:15px}
+.rows .tok{font:600 22px Grotesk,sans-serif;letter-spacing:-.02em}
+.rows .apy{display:flex;align-items:center;gap:14px}
+.rows .apy b{font-weight:500;width:58px}
+.rows .apy span{flex:1;height:10px;background:var(--ice)}
+.rows .apy span i{display:block;height:100%;background:var(--slate)}
+.rows .apy span i.r{background:var(--orange)}
+.note{font-size:12px;color:var(--muted);margin-top:12px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);margin-top:0;border-left:1px solid var(--ink)}
+.g>div{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:26px 24px 34px;min-height:220px;display:flex;flex-direction:column}
+.g .n{font-size:60px;font-weight:300;color:var(--orange);font-family:Grotesk;letter-spacing:-.04em;line-height:1}
+.g h3{font:600 24px/1.15 Grotesk,sans-serif;letter-spacing:-.02em;margin-top:auto}
+.g p{color:var(--muted);font-size:14px;margin-top:8px}
+footer{margin-top:72px;padding:28px 0 48px;border-top:1px solid var(--ink);font-size:13px;display:flex;justify-content:space-between;color:var(--muted)}
+footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><i></i>ethfi</div>
+    <nav><a href="#">Yields</a><a href="#">Gas</a><a href="#">Guides</a><a href="#">About</a></nav>
+    <div class="livepill mono"><span class="blink"></span>LIVE · MAINNET</div>
+  </header>
+  <div class="hero">
+    <h1>Ethereum, plainly explained<span>.</span></h1>
+    <div class="sub"><p>Live network data, honest staking comparisons and careful guides. Independent since 2019.</p><div class="cta"><a class="btn p" href="#">Start here</a><a class="btn" href="#">Compare yields</a></div></div>
+    <div class="scope"><canvas id="c"></canvas><div class="lbl mono">Base fee per block · last 64 blocks · <b id="lb">—</b></div></div>
+    <div class="readout mono">
+      <div><div class="k">Latest block</div><div class="v" id="blk">—</div></div>
+      <div><div class="k">Gas</div><div class="v"><span id="gas">—</span><small>gwei</small></div></div>
+      <div><div class="k">ETH / USD</div><div class="v" id="px">—</div></div>
+      <div><div class="k">Send ETH costs</div><div class="v" id="cost">—</div></div>
+    </div>
+  </div>
+  <section>
+    <div class="h2row"><h2>Staking yields</h2><a href="#">Full comparison →</a></div>
+    <div class="rows mono" id="rows"></div>
+    <p class="note mono">DefiLlama · updated 14m ago · Never guaranteed. Restaking (orange) adds smart-contract and slashing risk.</p>
+  </section>
+  <section>
+    <div class="h2row"><h2>Start here</h2><a href="#">All 7 guides →</a></div>
+    <div class="g">
+      <div><div class="n">01</div><h3>What Ethereum actually is</h3><p>No jargon, no hype. 6 min.</p></div>
+      <div><div class="n">02</div><h3>Protect your recovery phrase</h3><p>The habit that matters most. 9 min.</p></div>
+      <div><div class="n">03</div><h3>Spot a wallet drainer</h3><p>How modern scams work. 8 min.</p></div>
+    </div>
+  </section>
+  <footer><div><b>ethfi</b> — Independent. Not affiliated with ether.fi or any exchange. Operated by Dinosaur Dog, LLC.</div><div>How we earn · Disclaimer · Privacy</div></footer>
+</div>
+<script src="shared.js"></script>
+<script>
+const rows=document.getElementById('rows');
+MOCK.yields.forEach(y=>{const r=y.kind==='Restaking';rows.insertAdjacentHTML('beforeend',`<div><span class="tok">${y.token}</span><span>${y.protocol}</span><span style="color:var(--muted)">${y.kind}</span><span class="apy"><b>${y.apy.toFixed(2)}%</b><span><i class="${r?'r':''}" style="width:${y.apy/3.5*100}%"></i></span></span><span style="text-align:right">${y.tvl}</span></div>`)});
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H;
+function size(){const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}size();addEventListener('resize',size);
+let hist=MOCK.history(63);let shift=1;
+function draw(){x.clearRect(0,0,W,H);const n=64,step=W/(n-1),max=Math.max(...hist.map(h=>h.base))*1.25;
+ const pts=hist.map((h,i)=>[(i-(1-shift))*step,H-24-(h.base/max)*(H-60)]);
+ x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.lineTo(pts.at(-1)[0],H);x.lineTo(pts[0][0],H);x.closePath();
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,79,26,.18)');g.addColorStop(1,'rgba(255,79,26,0)');x.fillStyle=g;x.fill();
+ x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.strokeStyle='#111312';x.lineWidth=1.6;x.stroke();
+ hist.forEach((h,i)=>{const[a]=pts[i];const bh=h.ratio*18;x.fillStyle=i===hist.length-1?'#FF4F1A':'rgba(47,75,90,.45)';x.fillRect(a-2,H-bh,4,bh)});
+ const[lx,ly]=pts.at(-1);x.beginPath();x.arc(lx,ly,5,0,7);x.fillStyle='#FF4F1A';x.fill();x.beginPath();x.arc(lx,ly,10+6*Math.sin(performance.now()/300),0,7);x.strokeStyle='rgba(255,79,26,.35)';x.stroke();
+ shift=Math.min(1,shift+0.03);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+MOCK.on(e=>{hist.push(e);if(hist.length>64)hist.shift();shift=0;
+ const set=(id,v)=>{const el=document.getElementById(id);el.textContent=v;el.classList.remove('tick');void el.offsetWidth;el.classList.add('tick')};
+ set('blk',fmt.n(e.block));set('gas',fmt.gwei(e.base));set('px',fmt.usd(e.price));set('cost',fmt.usd(21000*e.base*1e-9*e.price));document.getElementById('lb').textContent='#'+fmt.n(e.block)});
+MOCK.start(12000);
+</script>
+</body>
+</html>

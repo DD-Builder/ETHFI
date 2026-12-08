@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ethfi — Option A · Paper & Tide</title>
+<style>
+@font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Fraunces;font-style:italic;src:url(fonts/fraunces-italic.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:JBMono;src:url(fonts/jbmono.woff2) format("woff2");font-weight:100 800}
+:root{--paper:#F5F1E8;--paper2:#EDE7DA;--ink:#16140F;--muted:#5E584C;--rule:#D8D0BF;--sea:#0E5E58;--sea2:#2E8077;--signal:#E5532D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+.mono{font-family:JBMono,ui-monospace,monospace;font-feature-settings:"zero"}
+header{display:flex;align-items:center;justify-content:space-between;padding:26px 0;border-bottom:1px solid var(--rule)}
+.logo{font:600 30px/1 Fraunces,serif;letter-spacing:-.03em;font-variation-settings:"SOFT" 100,"opsz" 72}
+.logo span{color:var(--sea)}
+nav a{color:var(--ink);text-decoration:none;margin-left:34px;font-size:15px;font-weight:500}
+nav a:hover{color:var(--sea)}
+.strip{display:flex;gap:0;border-bottom:1px solid var(--rule);font-size:13px}
+.strip>div{padding:12px 28px 12px 0;margin-right:28px;border-right:1px solid var(--rule);display:flex;gap:10px;align-items:baseline}
+.strip>div:last-child{border:none;margin-left:auto;margin-right:0;color:var(--muted)}
+.strip .k{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.strip .v{font-size:15px;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--signal);display:inline-block;align-self:center;box-shadow:0 0 0 0 rgba(229,83,45,.6);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(229,83,45,.55)}70%{box-shadow:0 0 0 10px rgba(229,83,45,0)}100%{box-shadow:0 0 0 0 rgba(229,83,45,0)}}
+.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{color:var(--signal)}100%{color:inherit}}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:56px 0 64px;border-bottom:1px solid var(--ink)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sea);font-weight:600;margin-bottom:22px}
+h1{font:400 88px/0.98 Fraunces,serif;letter-spacing:-.035em;font-variation-settings:"SOFT" 50,"opsz" 144}
+h1 em{font-style:italic;color:var(--sea)}
+.lede{font-size:20px;line-height:1.5;color:var(--muted);max-width:30ch;margin:28px 0 34px}
+.btns{display:flex;gap:14px}
+.btn{display:inline-block;padding:14px 22px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.ghost{border:1px solid var(--ink);color:var(--ink)}
+.art{position:relative;aspect-ratio:1/1;border-radius:4px;overflow:hidden;background:radial-gradient(circle at 40% 40%,#F8F4EA,#E9E2D2)}
+.art canvas{width:100%;height:100%;display:block}
+.art .cap{position:absolute;left:16px;bottom:14px;font-size:11px;color:var(--muted);letter-spacing:.04em}
+.art .cap b{color:var(--ink);font-weight:500}
+section{padding:64px 0;border-bottom:1px solid var(--rule)}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:28px}
+h2{font:400 40px/1.1 Fraunces,serif;letter-spacing:-.02em}
+.sechead a{color:var(--sea);font-weight:600;text-decoration:none;font-size:15px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;text-align:left;padding:0 0 12px;border-bottom:1px solid var(--ink)}
+td{padding:18px 0;border-bottom:1px solid var(--rule);font-size:16px}
+td.tok{font:500 20px Fraunces,serif}
+td .pill{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--paper2);color:var(--muted)}
+td .pill.r{background:#F6DDD3;color:#9A3519}
+.bar{height:6px;background:var(--paper2);border-radius:3px;width:120px;display:inline-block;vertical-align:middle;margin-left:12px}
+.bar i{display:block;height:100%;background:var(--sea);border-radius:3px}
+.src{margin-top:14px;font-size:12px;color:var(--muted)}
+.guides{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.card{border-top:3px solid var(--ink);padding-top:18px}
+.card .num{font-size:12px;color:var(--signal);letter-spacing:.1em}
+.card h3{font:400 28px/1.15 Fraunces,serif;margin:10px 0 10px;letter-spacing:-.01em}
+.card p{color:var(--muted);font-size:15px}
+footer{padding:40px 0 60px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+footer b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 22 22" style="vertical-align:-3px;margin-right:8px"><circle cx="11" cy="11" r="9.5" fill="none" stroke="#0E5E58" stroke-width="1.6"/><circle cx="11" cy="11" r="5" fill="none" stroke="#0E5E58" stroke-width="1.2"/><circle cx="11" cy="11" r="1.8" fill="#E5532D"/></svg>ethfi</div>
+    <nav><a href="#">Yields</a><a href="#">Gas</a><a href="#">Guides</a><a href="#">About</a></nav>
+  </header>
+  <div class="strip mono">
+    <div><span class="dot"></span><span class="k">Block</span><span class="v" id="blk">—</span></div>
+    <div><span class="k">Gas</span><span class="v" id="gas">—</span><span class="k">gwei</span></div>
+    <div><span class="k">ETH</span><span class="v" id="px">—</span><span style="color:var(--sea)">+1.84%</span></div>
+    <div>updated <span id="ago">just now</span> · public RPC · CoinGecko</div>
+  </div>
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Independent · Since 2019</div>
+      <h1>Ethereum, <em>plainly</em> explained.</h1>
+      <p class="lede">Live network data, honest yield comparisons and calm, careful guides — for people who'd rather understand than speculate.</p>
+      <div class="btns"><a class="btn primary" href="#">Start here</a><a class="btn ghost" href="#">Compare staking yields</a></div>
+    </div>
+    <div class="art"><canvas id="c"></canvas><div class="cap mono">Each ring is a real block · size = how full · color = gas price · <b id="cap">#—</b></div></div>
+  </div>
+
+  <section>
+    <div class="sechead"><h2>Staking, compared honestly</h2><a href="#">All yields →</a></div>
+    <table class="mono">
+      <thead><tr><th>Token</th><th>Protocol</th><th>Type</th><th>APY</th><th>Deposits</th></tr></thead>
+      <tbody id="yt"></tbody>
+    </table>
+    <p class="src">Source: DefiLlama · updated 14m ago · Yields change and are never guaranteed. Restaking adds smart-contract and slashing risk.</p>
+  </section>
+
+  <section>
+    <div class="sechead"><h2>Start here</h2><a href="#">All guides →</a></div>
+    <div class="guides">
+      <div class="card"><div class="num mono">01 · 6 MIN</div><h3>What Ethereum actually is</h3><p>A plain-language tour — no jargon, no hype.</p></div>
+      <div class="card"><div class="num mono">02 · 9 MIN</div><h3>Protect your recovery phrase</h3><p>The single habit that matters most in self-custody.</p></div>
+      <div class="card"><div class="num mono">03 · 8 MIN</div><h3>Spot a wallet drainer</h3><p>How modern scams work, and the tells that give them away.</p></div>
+    </div>
+  </section>
+
+  <footer><div><b>ethfi</b> — Independent. Not affiliated with ether.fi or any exchange.<br>Operated by Dinosaur Dog, LLC · an early member of the Enterprise Ethereum Alliance (2017)</div><div>How we earn · Disclaimer · Privacy</div></footer>
+</div>
+<script src="shared.js"></script>
+<script>
+const yt=document.getElementById('yt');
+MOCK.yields.forEach(y=>{const r=y.kind==='Restaking';yt.insertAdjacentHTML('beforeend',`<tr><td class="tok">${y.token}</td><td>${y.protocol}</td><td><span class="pill ${r?'r':''}">${y.kind}</span></td><td>${y.apy.toFixed(2)}%<span class="bar"><i style="width:${y.apy/3.5*100}%"></i></span></td><td>${y.tvl}</td></tr>`)});
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H,rings=[];
+function size(){const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}size();addEventListener('resize',size);
+const lerp=(a,b,t)=>a+(b-a)*t;
+function col(g,a){return g>0.6?`rgba(229,83,45,${a})`:g>0.4?`rgba(46,128,119,${a})`:`rgba(14,94,88,${a})`}
+function add(e,age=0){rings.push({x:.15+MOCK.rnd()*.7,y:.15+MOCK.rnd()*.7,r:e.ratio,g:e.base,t:performance.now()-age})}
+MOCK.history(14).forEach((e,i)=>add(e,(14-i)*3500));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(now){x.clearRect(0,0,W,H);
+ for(const k of rings){const age=(now-k.t)/1000,life=Math.max(0,1-age/60);if(!life)continue;
+  const R=(40+k.r*190)*(0.35+Math.min(1,age/4)*0.65);
+  for(let i=0;i<5;i++){x.beginPath();x.arc(k.x*W,k.y*H,R*(1-i*.17),0,7);x.strokeStyle=col(k.g,life*(0.95-i*.17));x.lineWidth=i?1:2;x.stroke()}
+  x.beginPath();x.arc(k.x*W,k.y*H,2.5,0,7);x.fillStyle=col(k.g,life);x.fill()}
+ rings=rings.filter(k=>(now-k.t)<60000);if(!reduce)requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+let last=Date.now();
+MOCK.on(e=>{add(e);last=Date.now();for(const[id,v]of[['blk',fmt.n(e.block)],['gas',fmt.gwei(e.base)],['px',fmt.usd(e.price)]]){const el=document.getElementById(id);el.textContent=v;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}document.getElementById('cap').textContent='#'+fmt.n(e.block)});
+setInterval(()=>{const s=((Date.now()-last)/1000)|0;document.getElementById('ago').textContent=s<2?'just now':s+'s ago'},1000);
+MOCK.start(12000);
+</script>
+</body>
+</html>
