@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ethfi — Concept 5 · Aura</title>
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:JBMono;src:url(fonts/jbmono.woff2) format("woff2");font-weight:100 800}
+:root{--pearl:#F3F4F1;--ink:#16191A;--soft:#6F7774;--hair:rgba(22,25,26,.12);--mint:#19C3A0;--mint2:#8FEBD6;--coral:#FF8A65}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--pearl);color:var(--ink);font:300 16px/1.6 Inter,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.m{font-family:JBMono,monospace;font-weight:400;font-feature-settings:"zero"}
+.lbl{font:500 10.5px JBMono,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--soft)}
+.bg{position:fixed;inset:-20%;z-index:-1;background:
+ radial-gradient(40% 35% at 70% 30%,rgba(143,235,214,.45),transparent 70%),
+ radial-gradient(35% 30% at 25% 70%,rgba(255,196,170,.35),transparent 70%),
+ radial-gradient(30% 30% at 80% 85%,rgba(190,225,240,.45),transparent 70%);filter:blur(20px);animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-4%,3%) rotate(6deg)}}
+header{display:flex;justify-content:space-between;align-items:center;padding:26px 48px;position:relative;z-index:3}
+.logo{font:300 22px Archivo;font-stretch:125%;letter-spacing:.06em}
+.logo b{font-weight:600}
+nav a{color:var(--ink);text-decoration:none;font:400 13px Inter;margin-left:30px;opacity:.75}
+nav a:hover{opacity:1}
+.status{display:flex;align-items:center;gap:8px}
+.breath{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:br 4s ease-in-out infinite}
+@keyframes br{0%,100%{box-shadow:0 0 0 0 rgba(25,195,160,.0);opacity:.6}50%{box-shadow:0 0 0 6px rgba(25,195,160,.15);opacity:1}}
+/* hero */
+.hero{position:relative;height:calc(100vh - 80px);min-height:760px}
+#orb{position:absolute;inset:0;width:100%;height:100%}
+.hl{position:absolute;left:48px;bottom:70px;z-index:2;max-width:620px}
+.hl h1{font:200 76px/1.0 Archivo;font-stretch:118%;letter-spacing:-.035em}
+.hl h1 b{font-weight:500}
+.hl p{margin-top:22px;font-size:18px;color:#3E4543;max-width:44ch}
+.cta{display:flex;gap:12px;margin-top:28px}
+.btn{padding:14px 24px;border-radius:999px;text-decoration:none;font:500 14px Inter;color:var(--ink);border:1px solid var(--hair);background:rgba(255,255,255,.5);backdrop-filter:blur(10px)}
+.btn.p{background:var(--ink);color:var(--pearl);border-color:var(--ink)}
+/* HUD tags */
+.tag{position:absolute;z-index:2;font:400 12px JBMono;pointer-events:none;white-space:nowrap}
+.tag .v{font:300 30px Archivo;font-stretch:112%;letter-spacing:-.02em;display:block;margin-top:2px;transition:opacity .4s}
+.tag .s{color:var(--soft);font-size:11px}
+#lines{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.since{position:absolute;right:48px;bottom:70px;text-align:right;z-index:2}
+.since .feed{font:400 11.5px JBMono;color:var(--soft);line-height:1.9;margin-top:8px}
+.since .feed div{animation:in .8s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+.since .feed b{color:var(--ink);font-weight:500}
+/* sections */
+section{padding:120px 48px;position:relative}
+.wrap{max-width:1240px;margin:0 auto}
+.sh{display:grid;grid-template-columns:1fr 1.3fr;gap:60px;align-items:end;margin-bottom:56px}
+h2{font:200 54px/1.02 Archivo;font-stretch:118%;letter-spacing:-.03em}
+h2 b{font-weight:500}
+.sh p{color:#3E4543;font-size:17px;max-width:46ch}
+.orbits{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.ob{background:rgba(255,255,255,.55);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 1px 0 var(--hair),0 30px 60px -40px rgba(20,60,50,.35);border-radius:22px;padding:22px;text-align:center}
+.ob svg{width:100%;max-width:150px;display:block;margin:6px auto 10px}
+.ob .t{font:500 18px Archivo;font-stretch:110%}
+.ob .p{color:var(--soft);font-size:13px}
+.ob .k{display:inline-block;margin-top:10px;font:500 10px JBMono;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:rgba(25,195,160,.1);color:#0F7E68}
+.ob .k.r{background:rgba(255,138,101,.14);color:#C2502C}
+.fine{margin-top:22px;text-align:center}
+.guides{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.gc{position:relative;border-radius:22px;padding:28px;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;background:rgba(255,255,255,.55);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 30px 60px -40px rgba(20,60,50,.35);overflow:hidden;text-decoration:none;color:inherit}
+.gc::before{content:"";position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;background:radial-gradient(circle,rgba(143,235,214,.55),transparent 65%);transition:transform .8s}
+.gc:hover::before{transform:scale(1.3)}
+.gc h3{font:300 28px/1.1 Archivo;font-stretch:112%;letter-spacing:-.02em;position:relative}
+.gc p{color:var(--soft);font-size:14px;position:relative}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;border-top:1px solid var(--hair);padding-top:40px}
+.trust h4{font:400 20px Archivo;font-stretch:112%;margin-bottom:8px}
+.trust p{color:#3E4543;font-size:14.5px}
+footer{padding:30px 48px;display:flex;justify-content:space-between;color:var(--soft);font-size:12.5px;border-top:1px solid var(--hair)}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<header>
+  <div class="logo"><b>eth</b>fi</div>
+  <nav><a href="#">Yields</a><a href="#">Gas</a><a href="#">Guides</a><a href="#">About</a></nav>
+  <div class="status lbl"><span class="breath"></span>Listening to mainnet</div>
+</header>
+
+<div class="hero">
+  <canvas id="orb"></canvas>
+  <svg id="lines"></svg>
+  <div class="tag" id="t1"><span class="lbl">Latest block</span><span class="v" id="blk">—</span><span class="s">a new one every ~12 s</span></div>
+  <div class="tag" id="t2"><span class="lbl">Gas</span><span class="v"><span id="gas">—</span> <small style="font-size:14px">gwei</small></span><span class="s" id="gs">quiet — cheap to transact</span></div>
+  <div class="tag" id="t3"><span class="lbl">Ether</span><span class="v" id="px">—</span><span class="s">+1.84% today</span></div>
+  <div class="hl">
+    <h1>Ethereum,<br><b>plainly</b> explained.</h1>
+    <p>A quiet, independent window onto the network. What you see breathing is Ethereum itself — every pulse is a real block.</p>
+    <div class="cta"><a class="btn p" href="#">Start here</a><a class="btn" href="#">Compare staking</a></div>
+  </div>
+  <div class="since"><span class="lbl">Since you arrived</span><div class="feed m" id="feed"></div></div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="sh"><h2>Staking, in <b>clear light.</b></h2><p>Where the yield comes from, side by side, with the risks shown as plainly as the returns. Live from DefiLlama.</p></div>
+    <div class="orbits" id="orbits"></div>
+    <p class="fine lbl">DefiLlama · updated 14 min ago · yields vary and are never guaranteed</p>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="sh"><h2>Start <b>here.</b></h2><p>Seven calm, short guides. No jargon, no hype, nothing to buy.</p></div>
+    <div class="guides">
+      <a class="gc" href="#"><span class="lbl">01 · 6 min</span><div><h3>What Ethereum actually is</h3><p>A shared computer nobody owns.</p></div></a>
+      <a class="gc" href="#"><span class="lbl">02 · 9 min</span><div><h3>Protect your recovery phrase</h3><p>The single habit that matters most.</p></div></a>
+      <a class="gc" href="#"><span class="lbl">03 · 8 min</span><div><h3>Spot a wallet drainer</h3><p>How modern scams work, and their tells.</p></div></a>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="wrap trust">
+    <div><h4>Independent</h4><p>Not affiliated with ether.fi or any exchange. Operated by Dinosaur Dog, LLC — an early member of the Enterprise Ethereum Alliance (2017).</p></div>
+    <div><h4>Honest about money</h4><p>Some links earn a commission. They're always labelled, and every partner is listed on one page.</p></div>
+    <div><h4>Nothing to connect</h4><p>No wallet, no signatures. We will never ask for your recovery phrase.</p></div>
+  </div>
+</section>
+<footer><span>ethfi — Ethereum, plainly explained.</span><span>How we earn · Disclaimer · Privacy</span></footer>
+
+<script src="shared.js"></script>
+<script>
+// yield orbits
+document.getElementById('orbits').innerHTML=MOCK.yields.map((y,i)=>{const r=y.kind==='Restaking',f=y.apy/3.5,C=2*Math.PI*52;return `<div class="ob"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="52" fill="none" stroke="rgba(22,25,26,.08)" stroke-width="1"/><circle cx="70" cy="70" r="52" fill="none" stroke="${r?'#FF8A65':'#19C3A0'}" stroke-width="2" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 70 70)" stroke-linecap="round"/><circle cx="70" cy="70" r="40" fill="none" stroke="rgba(22,25,26,.06)" stroke-dasharray="1 4"/><text x="70" y="76" text-anchor="middle" font-family="Archivo" font-stretch="112%" font-weight="300" font-size="24" fill="#16191A">${y.apy.toFixed(2)}%</text></svg><div class="t">${y.token}</div><div class="p">${y.protocol} · ${y.tvl}</div><span class="k ${r?'r':''}">${y.kind}</span></div>`}).join('');
+// orb
+const C=document.getElementById('orb'),x=C.getContext('2d');let W,H,d=devicePixelRatio||1;
+function size(){W=C.clientWidth;H=C.clientHeight;C.width=W*d;C.height=H*d;x.setTransform(d,0,0,d,0,0)}size();addEventListener('resize',size);
+const N=1400,P=[];const ga=Math.PI*(3-Math.sqrt(5));
+for(let i=0;i<N;i++){const y=1-(i/(N-1))*2,r=Math.sqrt(1-y*y),t=ga*i;P.push({x:Math.cos(t)*r,y,z:Math.sin(t)*r,s:Math.random()})}
+let waves=[],arcs=[],rot=0;
+function onBlock(e){const i=Math.floor(MOCK.rnd()*N);waves.push({c:P[i],t:performance.now(),a:.6+e.ratio});
+ for(let k=0;k<Math.round(4+e.ratio*8);k++){arcs.push({a:P[Math.floor(MOCK.rnd()*N)],b:P[Math.floor(MOCK.rnd()*N)],t:performance.now()+k*120})}}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let center={x:0,y:0},Rad=0;
+function proj(p,now){const cr=Math.cos(rot),sr=Math.sin(rot),tilt=-0.35;let X=p.x*cr-p.z*sr,Z=p.x*sr+p.z*cr,Y=p.y;const y2=Y*Math.cos(tilt)-Z*Math.sin(tilt),z2=Y*Math.sin(tilt)+Z*Math.cos(tilt);
+ let disp=1+Math.sin(now/2200+p.s*6)*0.006;for(const w of waves){const age=(now-w.t)/1000;const dd=Math.acos(Math.max(-1,Math.min(1,p.x*w.c.x+p.y*w.c.y+p.z*w.c.z)));const front=age*0.9;disp+=Math.exp(-Math.pow((dd-front)*7,2))*0.07*w.a*Math.max(0,1-age/4)}
+ return{X:center.x+X*Rad*disp,Y:center.y+y2*Rad*disp,z:z2,disp}}
+function draw(now){x.clearRect(0,0,W,H);center={x:W*.64,y:H*.46};Rad=Math.min(W,H)*.31;rot+=reduce?0:0.0016;
+ // halo
+ const g=x.createRadialGradient(center.x,center.y,Rad*.2,center.x,center.y,Rad*1.5);g.addColorStop(0,'rgba(143,235,214,.25)');g.addColorStop(1,'rgba(143,235,214,0)');x.fillStyle=g;x.beginPath();x.arc(center.x,center.y,Rad*1.5,0,7);x.fill();
+ for(const p of P){const q=proj(p,now);const depth=(q.z+1)/2;const lift=Math.max(0,q.disp-1.006)*14;
+  x.fillStyle=lift>0.05?`rgba(25,195,160,${.35+depth*.6})`:`rgba(22,25,26,${.1+depth*.55})`;const s=.8+depth*1.6+lift*1.2;x.fillRect(q.X-s/2,q.Y-s/2,s,s)}
+ // arcs (transactions)
+ for(const a of arcs){const age=(now-a.t)/1000;if(age<0||age>3)continue;const A=proj(a.a,now),B=proj(a.b,now);const mx=(A.X+B.X)/2+(center.x-(A.X+B.X)/2)*-.35,my=(A.Y+B.Y)/2+(center.y-(A.Y+B.Y)/2)*-.35;
+  const k=Math.min(1,age/1.2),fade=Math.max(0,1-(age-1.2)/1.8);x.strokeStyle=`rgba(255,138,101,${.55*fade})`;x.lineWidth=1;x.beginPath();x.moveTo(A.X,A.Y);
+  for(let t=0;t<=k;t+=.04){const u=1-t;x.lineTo(u*u*A.X+2*u*t*mx+t*t*B.X,u*u*A.Y+2*u*t*my+t*t*B.Y)}x.stroke()}
+ waves=waves.filter(w=>now-w.t<4000);arcs=arcs.filter(a=>now-a.t<3200);
+ placeTags();if(!reduce)requestAnimationFrame(draw)}
+// HUD tags anchored to points on orb edge
+const tags=[['t1',-2.2,-.55],['t2',-.15,-1.25],['t3',.35,1.05]];
+function placeTags(){let svg='';tags.forEach(([id,ang,_],i)=>{const el=document.getElementById(id);const ax=center.x+Math.cos(ang)*Rad*1.02,ay=center.y+Math.sin(ang)*Rad*1.02;
+ const tx=i===0?ax-230:i===1?ax+30:ax+40,ty=i===0?ay-40:i===1?ay-30:ay+10;el.style.left=tx+'px';el.style.top=ty+'px';
+ const ex=i===0?tx+150:tx-6,ey=ty+14;svg+=`<circle cx="${ax}" cy="${ay}" r="3" fill="#19C3A0"/><circle cx="${ax}" cy="${ay}" r="8" fill="none" stroke="rgba(25,195,160,.4)"/><polyline points="${ax},${ay} ${(ax+ex)/2},${ey} ${ex},${ey}" fill="none" stroke="rgba(22,25,26,.35)" stroke-width="1"/>`});
+ document.getElementById('lines').innerHTML=svg}
+requestAnimationFrame(draw);
+// feed
+const feed=document.getElementById('feed');
+MOCK.on(e=>{onBlock(e);document.getElementById('blk').textContent=fmt.n(e.block);document.getElementById('gas').textContent=fmt.gwei(e.base);document.getElementById('px').textContent=fmt.usd(e.price);
+ document.getElementById('gs').textContent=e.base<0.8?'quiet — cheap to transact':e.base<1.5?'moderate':'busy — consider waiting';
+ const row=document.createElement('div');row.innerHTML=`block <b>${fmt.n(e.block)}</b> · ${Math.round(e.ratio*100)}% full · ${fmt.gwei(e.base)} gwei`;feed.prepend(row);while(feed.children.length>5)feed.lastChild.remove()});
+MOCK.history(4);MOCK.start(12000);setTimeout(()=>MOCK.history(1),900);
+</script>
+</body>
+</html>
