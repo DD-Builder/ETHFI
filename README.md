@@ -12,6 +12,16 @@ Design and plan: `docs/superpowers/specs/2026-12-08-ethfi-site-design.md`, `docs
 
 ## Owner checklist: going live (about an hour, once)
 
+### 0. Keep the owners anonymous (do this first)
+The site names only the operating company. Keep every account and public record from leading back to a person:
+- **This repository stays private** (GitHub → Settings → General → Danger Zone → Change visibility → Private). In the DD-Builder organisation, set your membership to private (organisation → People → your name → Private).
+- **Email:** Cloudflare Email Routing only *receives* mail. If you reply from your personal inbox, your name and address go out. Send replies from `hello@ethfi.xyz` through a mail service that supports a custom domain (for example Fastmail or Proton), with "ethfi" as the sender name.
+- **Newsletter:** US law requires a postal address in every marketing email. Give Buttondown a PO box, a virtual mailbox, or your registered agent's mail-forwarding address, never a home address. Sender name: "ethfi".
+- **Partner programmes and Cloudflare:** apply as Dinosaur Dog, LLC with the business address and a role email address (for example `partners@ethfi.xyz`). Your EIN goes only on tax forms, which aren't public.
+- **Domain:** keep Cloudflare's WHOIS redaction on (the default).
+- **Git:** if you ever commit yourself, use your GitHub "noreply" email address (GitHub → Settings → Emails → Keep my email address private).
+- **Nothing personal on the site:** no names, photos, bios, cities, client names or event names. Company-level credentials only.
+
 ### 1. Deploy on Cloudflare Pages
 1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git** → choose this repository.
 2. Build settings: framework preset **Astro**, build command `npm run build`, output directory `dist`. Production branch: `main`.
