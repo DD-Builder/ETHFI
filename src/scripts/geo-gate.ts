@@ -8,7 +8,7 @@ async function gate() {
   try {
     const r = await fetch("/api/geo", { cache: "no-store" });
     if (!r.ok) return;
-    const j = await r.json();
+    const j = (await r.json()) as { restricted?: boolean } | null;
     if (j && j.restricted === false) {
       els.forEach((el) => (el.hidden = false));
       document.querySelectorAll<HTMLElement>("[data-geo-alt]").forEach((el) => (el.hidden = true));

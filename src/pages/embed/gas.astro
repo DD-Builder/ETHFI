@@ -1,0 +1,29 @@
+---
+import "../../styles/global.css";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" /><meta name="robots" content="noindex" />
+  <title>Ethereum gas · ethfi</title>
+  <style>
+    body { background: transparent; display: block; min-height: 0; }
+    .w { padding: 16px 18px; border-radius: 18px; max-width: 100%; }
+    .w .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .w .big { font: 300 34px var(--f-wide); font-stretch: 112%; letter-spacing: -0.02em; }
+    .w .big small { font-size: 14px; color: var(--soft); }
+    .w .word { font: 500 15px var(--f-wide); font-stretch: 112%; }
+    .w .via { font: 400 11px var(--f-mono); color: var(--soft); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="card w">
+    <div class="row"><span class="lbl">Ethereum gas now</span><span class="breath" id="live-dot"></span></div>
+    <div class="row" style="margin-top:6px"><span class="big"><span data-live="basefee">—</span> <small>gwei</small></span><b class="word lv-cavu" data-live="verdict-level"><span data-live="verdict-plain">—</span></b></div>
+    <div class="row" style="margin-top:4px"><span class="small">Send ETH ≈ <b data-live="sendusd">—</b></span><a class="via" href="https://ethfi.xyz/gas" target="_blank" rel="noopener">via ethfi.xyz →</a></div>
+  </div>
+  <script id="live-data" type="application/json">null</script>
+  <script>import "../../scripts/live";</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+---
+import Base from "../layouts/Base.astro";
+const snippet = `<iframe src="https://ethfi.xyz/embed/gas" title="Ethereum gas now" width="340" height="140" style="border:0;max-width:100%" loading="lazy"></iframe>`;
+---
+<Base title="Free gas widget for your site" description="Embed a live Ethereum gas card on your website or blog. Free, no tracking, no cookies, one line of HTML.">
+  <div class="page-head narrow">
+    <span class="lbl eyebrow">Widget</span>
+    <h1>Live gas, <b>on your site.</b></h1>
+    <p>A small card showing the current Ethereum base fee, whether it's a good time to send, and what a transfer costs. Free, no cookies, no tracking. It follows your reader's light or dark setting.</p>
+  </div>
+  <div class="two narrow" style="grid-template-columns:1fr">
+    <div><span class="lbl">Preview</span><iframe src="/embed/gas" title="Ethereum gas now" width="340" height="140" style="border:0;max-width:100%;margin-top:10px" loading="lazy"></iframe></div>
+    <div><span class="lbl">Paste this</span><pre class="card panel" style="margin-top:10px;white-space:pre-wrap;word-break:break-all;font:400 13px var(--f-mono)"><code>{snippet}</code></pre></div>
+  </div>
+  <p class="note narrow">Free to use on any site. Please keep the "via ethfi.xyz" link. Questions: <a href="mailto:hello@ethfi.xyz">hello@ethfi.xyz</a>.</p>
+</Base>

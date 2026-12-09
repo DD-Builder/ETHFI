@@ -1,0 +1,21 @@
+---
+import { AFFILIATES, type AffiliateId } from "../data/affiliates";
+import AffiliateLink from "./AffiliateLink.astro";
+interface Props { ids: AffiliateId[]; }
+const { ids } = Astro.props;
+const anyExchange = ids.some((id) => AFFILIATES[id].category === "exchange");
+---
+{ids.length > 0 && (
+  <aside class="card panel" style="margin-top:40px" aria-label="Tools mentioned">
+    <span class="lbl">Tools mentioned in this guide</span>
+    <ul style="list-style:none;margin-top:12px;display:grid;gap:12px">
+      {ids.map((id) => (
+        <li data-geo-gated={AFFILIATES[id].category === "exchange" ? "" : undefined} hidden={AFFILIATES[id].category === "exchange"}>
+          <AffiliateLink id={id} /> <span style="color:var(--ink2);font-size:14.5px">— {AFFILIATES[id].blurb}</span>
+        </li>
+      ))}
+    </ul>
+    {anyExchange && <p class="note" data-geo-alt>Exchange links aren't shown in some regions, including the UK.</p>}
+    <p class="note">Partner links may earn us a commission at no cost to you. <a href="/how-we-earn">How we earn</a>.</p>
+  </aside>
+)}

@@ -1,0 +1,21 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Guides" description="Seven plain-English Ethereum guides: what it is, hardware wallets, recovery phrases, scams, staking and restaking, exchanges and US taxes.">
+  <div class="page-head">
+    <span class="lbl eyebrow">Guides</span>
+    <h1>Read these <b>before you fly.</b></h1>
+    <p>Seven short guides, written to be read once and remembered. Each is dated and reviewed; none is financial advice.</p>
+  </div>
+  <ol class="guide-cards">
+    {guides.map((g) => (
+      <li><a class="card" href={`/guides/${g.id}`}>
+        <span class="lbl">{String(g.data.order).padStart(2, "0")}</span>
+        <h2>{g.data.title}</h2>
+        <p>{g.data.summary}</p>
+      </a></li>
+    ))}
+  </ol>
+</Base>

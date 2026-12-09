@@ -1,0 +1,42 @@
+---
+import Base from "../layouts/Base.astro";
+import { AFFILIATES, linkFor, type AffiliateId } from "../data/affiliates";
+const groups: [string, string][] = [["wallet", "Hardware wallets"], ["tax", "Tax software"], ["exchange", "Exchanges"]];
+const ids = Object.keys(AFFILIATES) as AffiliateId[];
+---
+<Base title="How we earn" description="Every company ethfi may earn a commission from, how we're paid, and the rules we follow so it never changes what we recommend.">
+  <div class="page-head narrow">
+    <span class="lbl eyebrow">How we earn</span>
+    <h1>Every partner, <b>on one page.</b></h1>
+    <p>ethfi is free and has no ads. It pays for itself through a few clearly labelled partner links. Here is all of them.</p>
+  </div>
+  <div class="narrow">
+    {groups.map(([cat, label]) => (
+      <section style="padding-top:40px" data-geo-gated={cat === "exchange" ? "" : undefined} hidden={cat === "exchange"}>
+        <h2 style="font-size:30px;margin-bottom:14px">{label}</h2>
+        <div class="card tablebox">
+          <table class="data">
+            <thead><tr><th scope="col">Company</th><th scope="col">What they are</th><th scope="col">How we're paid</th></tr></thead>
+            <tbody>
+              {ids.filter((id) => AFFILIATES[id].category === cat).map((id) => (
+                <tr><td><a href={linkFor(id)} rel="sponsored noopener" target="_blank">{AFFILIATES[id].name}</a></td><td>{AFFILIATES[id].blurb}</td><td>{AFFILIATES[id].terms}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+    <p class="note" data-geo-alt>Exchange partners aren't listed in some regions, including the UK, where we don't promote exchanges.</p>
+    <div class="prose" style="margin-top:50px">
+      <h2>Our rules</h2>
+      <ul>
+        <li>Every partner link is marked <span class="aff">partner</span> and uses <code>rel="sponsored"</code>.</li>
+        <li>Only well-known, licensed or long-established companies. No offshore exchanges, no "guaranteed return" products.</li>
+        <li>Partners don't pay for placement and don't see or approve what we write.</li>
+        <li>The staking table earns us nothing; providers appear as neutral data.</li>
+        <li>No display ads, no tracking cookies, no sponsored articles.</li>
+      </ul>
+      <p>Until we join a partner's programme, its link goes straight to the company's ordinary website and earns nothing.</p>
+    </div>
+  </div>
+</Base>

@@ -6,7 +6,7 @@ import { costUsd, verdict } from "../lib/gas";
 const $$ = (key: string) => document.querySelectorAll<HTMLElement>(`[data-live="${key}"]`);
 const setAll = (key: string, text: string) => $$(key).forEach((el) => { if (el.textContent !== text) el.textContent = text; });
 
-async function getJson(url: string) {
+async function getJson(url: string): Promise<any> {
   try {
     const r = await fetch(url, { headers: { accept: "application/json" } });
     if (!r.ok) throw new Error(String(r.status));

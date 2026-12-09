@@ -1,0 +1,25 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="What's the strip at the top?" description="The line of live data across the top of ethfi is styled after an airport ATIS broadcast. Here's what each part means.">
+  <div class="page-head narrow">
+    <span class="lbl eyebrow">About the strip</span>
+    <h1>Current conditions, <b>re-issued every block.</b></h1>
+  </div>
+  <div class="prose narrow">
+    <p>At airports, pilots listen to the <strong>ATIS</strong> (Automatic Terminal Information Service) before talking to the tower: a short recorded summary of the weather and runway in use. Each new edition gets a letter from the phonetic alphabet (Information Alfa, Bravo, Charlie…) so everyone knows they have the latest.</p>
+    <p>The strip across the top of this site does the same for Ethereum:</p>
+    <table>
+      <thead><tr><th>Item</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr><td>ETHFI INFORMATION <em>BRAVO</em></td><td>The edition letter. It advances with every new block (about every 12 seconds).</td></tr>
+        <tr><td>BLOCK</td><td>The number of the newest block: a batch of transactions added to Ethereum.</td></tr>
+        <tr><td>BASE FEE</td><td>The network's current price per unit of gas, in gwei. See <a href="/gas">Gas</a>.</td></tr>
+        <tr><td>LOAD</td><td>How full the latest block was. Above 50% pushes fees up; below pulls them down.</td></tr>
+        <tr><td>ETH</td><td>The price of one ether in US dollars.</td></tr>
+        <tr><td>CONDITIONS</td><td><strong>CAVU</strong> (ceiling and visibility unlimited) means fees are low: a good time to send. <strong>FAIR</strong> means moderate. <strong>MARGINAL</strong> means fees are high; consider waiting.</td></tr>
+      </tbody>
+    </table>
+    <p>The time in the header is shown in UTC with a "Z" for <em>Zulu</em>, the way pilots write it, so it's the same for every reader in every time zone.</p>
+  </div>
+</Base>

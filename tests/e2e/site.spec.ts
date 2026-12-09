@@ -1,0 +1,159 @@
+import { test, expect, type Page } from "@playwright/test";
+import { createRequire } from "node:module";
+const { mockApi } = createRequire(import.meta.url)("./mockapi.cjs") as { mockApi: (p: Page, o?: object) => Promise<void> };
+
+const PAGES = ["/", "/gas", "/yields", "/wallets", "/guides", "/guides/start-here", "/guides/crypto-taxes-us",
+  "/about", "/how-we-earn", "/disclaimer", "/privacy", "/domain", "/widget", "/atis", "/embed/gas"];
+
+test("security headers and footer trust lines", async ({ page }) => {
+  const res = await page.goto("/");
+  const h = res!.headers();
+  expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(h["strict-transport-security"]).toContain("max-age=");
+  await expect(page.locator("footer")).toContainText("not affiliated with ether.fi");
+  await expect(page.locator("footer")).toContainText("Dinosaur Dog, LLC");
+  await expect(page.locator(".logo")).toContainText("ethfi");
+});
+
+test("embed is frameable, nothing else is", async ({ request }) => {
+  const e = await request.get("/embed/gas");
+  expect(e.headers()["content-security-policy"]).toContain("frame-ancestors *");
+  expect(e.headers()["x-frame-options"]).toBeUndefined();
+});
+
+test("home shows live data and verdict", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/");
+  await expect(page.locator('#ro-block [data-live="block"]')).toHaveText(/\d{2},\d{3},\d{3}/);
+  await expect(page.locator('.atis [data-live="atis-cond"]')).toHaveText("CAVU — GOOD TIME TO SEND");
+  await expect(page.locator('[data-live="sendusd"]').first()).toHaveText(/\$/);
+  await expect(page.locator("#costs")).toContainText("Send ETH");
+  await expect(page.locator("#yrows")).toContainText("stETH");
+});
+
+test("home shows Data unavailable when APIs fail", async ({ page }) => {
+  await mockApi(page, { down: true });
+  await page.goto("/");
+  await expect(page.locator('.atis [data-live="atis-cond"]')).toHaveText("DATA UNAVAILABLE");
+  await expect(page.locator("#yrows")).toContainText("Data unavailable");
+  await expect(page.locator("#live-state")).toHaveText("Data unavailable");
+});
+
+test("reduced motion: hero does not animate", async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await mockApi(page);
+  await page.goto("/");
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => (window as any).__heroAnimating)).toBe(false);
+  await ctx.close();
+});
+
+test("checklist persists across reloads", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/");
+  for (let i = 0; i < 6; i++) await page.locator(`#step-${i}`).check();
+  await expect(page.locator("#ptl")).toContainText("Bravo Zulu");
+  await page.reload();
+  await expect(page.locator("#pt")).toHaveText("6 / 6");
+});
+
+test("staking calculator updates", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/");
+  await expect(page.locator("#yrows")).toContainText("0.0271 ETH");
+  await page.fill("#amt", "10");
+  await expect(page.locator("#yrows")).toContainText("0.2710 ETH");
+});
+
+test("yields table sorts by APY", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/yields");
+  await expect(page.locator("#ybody tr").first()).toContainText("stETH");
+  await page.click('button[data-sort="apy"]');
+  await expect(page.locator("#ybody tr").first()).toContainText("ezETH");
+  await expect(page.locator('th:has(button[data-sort="apy"])')).toHaveAttribute("aria-sort", "descending");
+  await page.click('button[data-sort="apy"]');
+  await expect(page.locator("#ybody tr").first()).toContainText("cbETH");
+});
+
+test("gas page costs", async ({ page }) => {
+  await mockApi(page, { gwei: 10 });
+  await page.goto("/gas");
+  await expect(page.locator("#costs")).toContainText("$0.67"); // 21000 * 10 gwei * $3185.4
+  await expect(page.locator('#gas [data-live="verdict-word"]')).toHaveText("Marginal.");
+});
+
+for (const [name, geo] of [["restricted", { restricted: true }], ["error", null]] as const) {
+  test(`exchange links hidden when geo ${name}`, async ({ page }) => {
+    await mockApi(page);
+    await page.route("**/api/geo", (r) => (geo ? r.fulfill({ json: geo }) : r.fulfill({ status: 500, body: "x" })));
+    await page.goto("/");
+    await page.waitForTimeout(500);
+    await expect(page.locator('a[href*="coinbase.com"]').first()).toBeHidden();
+    await expect(page.locator('a[href*="ledger.com"]').first()).toBeVisible();
+  });
+}
+
+test("exchange links shown when geo allows", async ({ page }) => {
+  await mockApi(page);
+  await page.route("**/api/geo", (r) => r.fulfill({ json: { restricted: false } }));
+  await page.goto("/");
+  await expect(page.locator('a[href*="coinbase.com"]').first()).toBeVisible();
+});
+
+test("exchange links hidden with JavaScript off", async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await expect(page.locator('a[href*="coinbase.com"]').first()).toBeHidden();
+  await expect(page.locator("h1")).toContainText("plainly");
+  await ctx.close();
+});
+
+test("partner links are marked sponsored", async ({ page }) => {
+  await page.goto("/wallets");
+  const rels = await page.locator('a[href*="ledger.com"], a[href*="trezor.io"]').evaluateAll((as) => as.map((a) => a.getAttribute("rel")));
+  expect(rels.length).toBeGreaterThan(0);
+  for (const r of rels) expect(r).toContain("sponsored");
+  await expect(page.locator(".notice")).toContainText("commission");
+});
+
+test("about has exact EEA phrase", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.locator("main")).toContainText("an early member of the Enterprise Ethereum Alliance (2017)");
+});
+
+test("guides list in order with review dates", async ({ page }) => {
+  await page.goto("/guides");
+  await expect(page.locator(".guide-cards li")).toHaveCount(7);
+  await expect(page.locator(".guide-cards li").first()).toContainText("Start here");
+  await page.goto("/guides/hardware-wallet");
+  await expect(page.locator(".meta")).toContainText("Last reviewed");
+  await expect(page.locator(".notice")).toContainText("commission");
+});
+
+test("subscribe API: not configured locally", async ({ request }) => {
+  const r = await request.post("/api/subscribe", { data: { email: "a@b.co" } });
+  expect(r.status()).toBe(503);
+  expect(await r.json()).toEqual({ ok: false, reason: "not-configured" });
+  const bad = await request.post("/api/subscribe", { data: { email: "nope" } });
+  expect(bad.status()).toBe(400);
+});
+
+for (const path of PAGES) {
+  test(`no horizontal scroll at 360px, no console errors: ${path}`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 780 } });
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await mockApi(page);
+    await page.goto(path);
+    await page.waitForTimeout(400);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+}

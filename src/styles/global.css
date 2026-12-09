@@ -7,7 +7,7 @@
   --glass: rgba(255, 255, 255, 0.58); --glassb: rgba(255, 255, 255, 0.9);
   --mint: #12b593; --mintbg: rgba(18, 181, 147, 0.12); --minttx: #0b7a63;
   --coral: #f07a55; --coralbg: rgba(240, 122, 85, 0.13); --coraltx: #b4482a;
-  --amber: #d99a1e; --amberbg: rgba(217, 154, 30, 0.14); --ambertx: #8c6210;
+  --amber: #d99a1e; --amberbg: rgba(217, 154, 30, 0.14); --ambertx: #75500b;
   --glow1: rgba(143, 235, 214, 0.45); --glow2: rgba(255, 196, 170, 0.35); --glow3: rgba(190, 225, 240, 0.45);
   --dot: 22, 25, 26; --shadow: 0 30px 60px -40px rgba(20, 60, 50, 0.35);
   --f-wide: "Archivo Variable", "Archivo", system-ui, sans-serif;
@@ -29,7 +29,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { background: var(--bg); color: var(--ink); font: 300 16px/1.6 var(--f-sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; min-height: 100vh; display: flex; flex-direction: column; }
-main { flex: 1; }
+main { flex: 1; min-width: 0; width: 100%; }
 a { color: inherit; }
 img, svg, canvas { display: block; max-width: 100%; }
 :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; border-radius: 6px; }
@@ -281,3 +281,4 @@ table.data .num { font: 400 14px var(--f-mono); white-space: nowrap; }
 @media print {
   .bg, .atis, .top nav, #orb { display: none; }
 }
+.page-head p.meta { font-size: 12px; margin-top: 18px; color: var(--soft); }

@@ -1,0 +1,36 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import PartnerBox from "../../components/PartnerBox.astro";
+
+export async function getStaticPaths() {
+  const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
+  return guides.map((g, i) => ({ params: { slug: g.id }, props: { g, next: guides[i + 1] ?? null } }));
+}
+const { g, next } = Astro.props;
+const { Content, headings } = await render(g);
+const h2s = headings.filter((h) => h.depth === 2);
+const words = (g.body ?? "").split(/\s+/).length;
+const minutes = Math.max(1, Math.round(words / 220));
+const reviewed = g.data.reviewed.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+---
+<Base title={g.data.title} description={g.data.summary} affiliate={g.data.affiliate}>
+  <div class="page-head narrow">
+    <span class="lbl eyebrow"><a href="/guides" style="text-decoration:none">Guides</a> · {String(g.data.order).padStart(2, "0")}</span>
+    <h1 style="font-size:52px">{g.data.title}</h1>
+    <p>{g.data.summary}</p>
+    <p class="meta" style="margin-top:18px">Last reviewed {reviewed} · {minutes} min read · Not financial advice</p>
+  </div>
+  <div class="article">
+    <article class="prose narrow"><Content /><PartnerBox ids={g.data.partners} /></article>
+    <aside>
+      {h2s.length > 2 && (
+        <nav class="card toc" aria-label="On this page">
+          <span class="lbl">On this page</span>
+          <ol>{h2s.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </nav>
+      )}
+      {next && <a class="card toc" style="display:block;margin-top:14px;text-decoration:none" href={`/guides/${next.id}`}><span class="lbl">Next</span><div style="margin-top:6px;font-weight:500">{next.data.title} →</div></a>}
+    </aside>
+  </div>
+</Base>

@@ -1,0 +1,51 @@
+---
+import Base from "../layouts/Base.astro";
+import AffiliateLink from "../components/AffiliateLink.astro";
+const rows = [
+  ["Made by", "Ledger SAS, France (founded 2014)", "SatoshiLabs, Czech Republic (Trezor since 2014)"],
+  ["Firmware", "Partly open; the secure chip's operating system is closed-source", "Open-source firmware anyone can audit"],
+  ["Secure chip", "Yes, on all current models", "Yes, on the current Safe models"],
+  ["Connect to phone", "Bluetooth on some models (e.g. Nano X, Flex, Stax); USB on all", "USB; works with phones that support USB-C connections"],
+  ["Screen", "Small screen on entry models; large touchscreens on premium models", "Small screen on entry models; colour touchscreen on Safe 5"],
+  ["Companion app", "Ledger Live (desktop and mobile)", "Trezor Suite (desktop, web and mobile)"],
+  ["Coin support", "Very broad, including most Ethereum tokens and networks", "Broad; covers ETH and Ethereum tokens; a few niche coins missing"],
+  ["Things to know", "A 2020 breach leaked customer contact details (not funds), so expect phishing. Ledger Recover is an optional paid phrase-backup service; skip it if you prefer the phrase never leaves your hands.", "Open-source and transparent. Older models (Model One/T) had physical-attack research published; current Safe models add a secure chip."],
+];
+---
+<Base title="Hardware wallets compared: Ledger vs Trezor" description="An honest comparison of Ledger and Trezor hardware wallets: security design, open source, phone support and price range, plus how to choose and where to buy." affiliate>
+  <div class="page-head">
+    <span class="lbl eyebrow">Wallets</span>
+    <h1>A hardware wallet, <b>honestly compared.</b></h1>
+    <p>If you'll keep more than you could comfortably lose on an exchange, a hardware wallet is the single best upgrade. These are the two most established makers. Both are reputable; they differ in philosophy.</p>
+  </div>
+
+  <div class="grid3">
+    <div class="card panel"><span class="lbl">Our short take</span><p style="margin-top:10px">You can't go badly wrong with either. Pick by what matters to you, then buy only from the maker's own store.</p></div>
+    <div class="card panel"><span class="lbl">Choose Trezor if</span><p style="margin-top:10px">you value open-source code you can verify, and you'll mostly use a computer.</p><p style="margin-top:12px"><AffiliateLink id="trezor" label="Trezor official store" /></p></div>
+    <div class="card panel"><span class="lbl">Choose Ledger if</span><p style="margin-top:10px">you want Bluetooth for phone use, a large touchscreen, or the broadest coin support.</p><p style="margin-top:12px"><AffiliateLink id="ledger" label="Ledger official store" /></p></div>
+  </div>
+
+  <section style="padding-top:60px" aria-labelledby="cmp-h">
+    <h2 id="cmp-h" style="font-size:36px;margin-bottom:20px">Side by side</h2>
+    <div class="card tablebox">
+      <table class="data">
+        <thead><tr><th scope="col"></th><th scope="col">Ledger</th><th scope="col">Trezor</th></tr></thead>
+        <tbody>{rows.map(([k, a, b]) => <tr><th scope="row" style="text-transform:none;letter-spacing:0;font:500 14px var(--f-sans);color:var(--ink)">{k}</th><td>{a}</td><td>{b}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p class="src">Both makers sell entry models for under about $100 and premium touchscreen models for more. Check the official stores for current models and prices. Last reviewed December 2026.</p>
+  </section>
+
+  <section aria-labelledby="buy-h">
+    <div class="prose narrow">
+      <h2 id="buy-h">Before you buy: four rules</h2>
+      <ol>
+        <li><strong>Buy direct.</strong> Only from the maker's official store or an authorised reseller. Never second-hand, never from a marketplace listing.</li>
+        <li><strong>Set it up yourself.</strong> A real device never arrives with a recovery phrase already written down. If one does, return it.</li>
+        <li><strong>Write the phrase on paper, offline.</strong> Never photograph it or type it anywhere. Read <a href="/guides/recovery-phrase">Protect your recovery phrase</a>.</li>
+        <li><strong>Send a small test first.</strong> Confirm the address on the device's own screen, send a little, then the rest.</li>
+      </ol>
+      <p>Step-by-step setup is in <a href="/guides/hardware-wallet">How to set up a hardware wallet</a>.</p>
+    </div>
+  </section>
+</Base>

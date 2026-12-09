@@ -1,0 +1,72 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Staking & restaking yields compared" description="Ethereum liquid staking and restaking options side by side: live APY, size, and the main risk of each in one sentence. Yields vary and are never guaranteed.">
+  <div class="page-head">
+    <span class="lbl eyebrow">Range</span>
+    <h1>Staking yields, <b>with the risks.</b></h1>
+    <p>Liquid staking and restaking tokens on Ethereum, side by side. Higher numbers usually mean more risk. Yields change daily and are never guaranteed.</p>
+  </div>
+  <div class="calc"><label for="amt">If I stake</label><input id="amt" type="number" value="1" min="0" step="0.1" inputmode="decimal" /><span>ETH for a year…</span></div>
+  <div class="card tablebox">
+    <table class="data" id="ytable">
+      <thead><tr>
+        <th scope="col">Token</th><th scope="col">Provider</th><th scope="col">Type</th>
+        <th scope="col" aria-sort="none"><button data-sort="apy">APY ↕</button></th>
+        <th scope="col" aria-sort="descending"><button data-sort="tvlUsd">Size ↕</button></th>
+        <th scope="col">You'd earn</th><th scope="col">Main risk</th>
+      </tr></thead>
+      <tbody id="ybody"><tr><td colspan="7" class="unavail">Loading yields…</td></tr></tbody>
+    </table>
+  </div>
+  <p class="src">Source: DefiLlama · updated <span id="y-ago">—</span> · APY is the recent rate, not a promise · Not financial advice.</p>
+  <section aria-labelledby="read-h">
+    <div class="prose narrow">
+      <h2 id="read-h">How to read this table</h2>
+      <p><strong>Liquid staking</strong> tokens (stETH, rETH, cbETH…) represent ETH staked to help run Ethereum. They earn the network's staking reward, minus the provider's cut.</p>
+      <p><strong>Restaking</strong> tokens (weETH, ezETH, rsETH…) take staked ETH and also use it to secure other services for extra rewards. That extra yield comes with extra ways to lose money.</p>
+      <h3>The risks, in plain words</h3>
+      <ul>
+        <li><strong>Smart-contract risk:</strong> a bug in the provider's code could lose funds.</li>
+        <li><strong>Slashing:</strong> validators that misbehave are penalised, and holders share the loss. Restaking adds more ways to be slashed.</li>
+        <li><strong>Price gap (depeg):</strong> the token can trade below the ETH it represents, especially in a panic.</li>
+        <li><strong>Withdrawal delays:</strong> getting plain ETH back can take days or weeks.</li>
+      </ul>
+      <p>We show providers as neutral data rows. We are not affiliated with any of them and earn nothing from this table. Read <a href="/guides/staking-and-restaking">Staking and restaking, explained</a> before choosing.</p>
+    </div>
+  </section>
+</Base>
+<script>
+  import { onUpdate, priceOk } from "../scripts/store";
+  import { fmtUsd, timeAgo } from "../lib/format";
+  import type { YieldRow } from "../lib/yields";
+  let rows: YieldRow[] = [], px: number | null = null, updatedAt = "";
+  let key: "apy" | "tvlUsd" = "tvlUsd", dir = -1;
+  const body = document.getElementById("ybody")!, amt = document.getElementById("amt") as HTMLInputElement;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  function render() {
+    if (!rows.length) return;
+    const a = Math.max(0, Number(amt.value) || 0);
+    const sorted = [...rows].sort((x, y) => (x[key] - y[key]) * dir);
+    body.innerHTML = sorted.map((y) => {
+      const e = a * y.apy / 100, r = y.kind === "restaking";
+      return `<tr><td><b style="font-weight:500">${esc(y.symbol)}</b></td><td><a href="${esc(y.url)}" rel="noopener" target="_blank">${esc(y.name)}</a></td><td><span class="tag ${r ? "r" : "l"}">${r ? "Restaking" : "Liquid staking"}</span></td><td class="num">${y.apy.toFixed(2)}%</td><td class="num">${fmtUsd(y.tvlUsd)}</td><td class="num">${e.toFixed(4)} ETH${px ? `<br><span style="color:var(--soft)">≈ ${fmtUsd(e * px)}/yr</span>` : ""}</td><td style="font-size:14px;color:var(--ink2);min-width:260px">${esc(y.risk)}</td></tr>`;
+    }).join("");
+    document.querySelectorAll<HTMLElement>("#ytable th[aria-sort]").forEach((th) => {
+      const k = th.querySelector("button")?.dataset.sort;
+      th.setAttribute("aria-sort", k === key ? (dir < 0 ? "descending" : "ascending") : "none");
+    });
+  }
+  document.querySelectorAll<HTMLButtonElement>("#ytable th button").forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.sort as "apy" | "tvlUsd";
+    if (k === key) dir = -dir; else { key = k; dir = -1; }
+    render();
+  }));
+  amt.addEventListener("input", render);
+  onUpdate((s) => { const p = priceOk(s); if (p) { px = p.usd; render(); } });
+  fetch("/api/yields").then((r) => r.json()).then((j) => {
+    if (j.status === "ok") { rows = j.data; updatedAt = j.updatedAt; render(); }
+    else body.innerHTML = '<tr><td colspan="7" class="unavail">Data unavailable</td></tr>';
+  }).catch(() => (body.innerHTML = '<tr><td colspan="7" class="unavail">Data unavailable</td></tr>'));
+  setInterval(() => { const a = document.getElementById("y-ago"); if (a && updatedAt) a.textContent = timeAgo(updatedAt, Date.now()); }, 1000);
+</script>

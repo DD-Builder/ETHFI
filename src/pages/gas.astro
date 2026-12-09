@@ -1,0 +1,48 @@
+---
+import Base from "../layouts/Base.astro";
+import Conditions from "../components/Conditions.astro";
+---
+<Base title="Gas tracker — is now a good time to send?" description="Live Ethereum gas: the base fee right now, what sending ETH, tokens or swapping costs in dollars, and whether now is a good time to send.">
+  <div class="page-head">
+    <span class="lbl eyebrow">Conditions</span>
+    <h1>Gas, <b>right now.</b></h1>
+    <p>Every Ethereum transaction pays a small fee called gas. It rises when the network is busy and falls when it's quiet. Here's what it costs this minute.</p>
+  </div>
+  <div class="tiles">
+    <div class="card ro"><span class="lbl">Patient</span><span class="v"><span id="t-slow">—</span> <small>gwei</small></span><span class="s">base fee + small tip</span></div>
+    <div class="card ro"><span class="lbl">Standard</span><span class="v"><span id="t-std">—</span> <small>gwei</small></span><span class="s">what most wallets pick</span></div>
+    <div class="card ro"><span class="lbl">Fast</span><span class="v"><span id="t-fast">—</span> <small>gwei</small></span><span class="s">next block, usually</span></div>
+  </div>
+  <div class="card panel" style="margin-top:14px">
+    <span class="lbl">Base fee · blocks since you arrived</span>
+    <svg class="spark" id="spark" viewBox="0 0 600 80" preserveAspectRatio="none" role="img" aria-label="Base fee over recent blocks"><path id="spark-p" fill="none" stroke="var(--mint)" stroke-width="2" vector-effect="non-scaling-stroke" d="" /></svg>
+    <p class="src">Keeps drawing while this page is open. Source: public Ethereum node · updated <span data-live="chain-ago">—</span></p>
+  </div>
+  <Conditions eyebrow="Conditions" />
+  <section aria-labelledby="how-h">
+    <div class="prose narrow">
+      <h2 id="how-h">How gas works, in one minute</h2>
+      <p><strong>Gas</strong> measures how much work a transaction asks of the network. Sending ETH takes 21,000 gas; a token swap takes several times that. You pay gas × price, and the price is quoted in <strong>gwei</strong> (one billionth of an ETH).</p>
+      <p>The price has two parts: a <strong>base fee</strong> set by the network itself, which rises when blocks are more than half full and falls when they're emptier, and a small <strong>tip</strong> to the validator. Your wallet fills both in for you.</p>
+      <p><strong>When is it cheapest?</strong> Usually when the US and Europe are asleep and on weekends, but it changes. The honest answer is to check before a large or non-urgent transaction. That's what this page is for.</p>
+      <p>Layer-2 networks (Base, Arbitrum, Optimism and others) cost a fraction of these fees for everyday use. Read <a href="/guides/start-here">Start here</a> for the basics.</p>
+    </div>
+  </section>
+</Base>
+<script>
+  import { onUpdate, chainOk } from "../scripts/store";
+  import { fmtGwei } from "../lib/format";
+  onUpdate((s) => {
+    const c = chainOk(s);
+    if (!c) return;
+    const set = (id: string, v: number) => { const el = document.getElementById(id); if (el) el.textContent = fmtGwei(v); };
+    set("t-slow", c.baseFeeGwei + c.priorityGwei.slow);
+    set("t-std", c.baseFeeGwei + c.priorityGwei.standard);
+    set("t-fast", c.baseFeeGwei + c.priorityGwei.fast);
+    const h = s.history.map((b) => b.baseFeeGwei);
+    if (h.length < 2) return;
+    const lo = Math.min(...h) * 0.9, hi = Math.max(...h) * 1.1 || 1;
+    const d = h.map((v, i) => `${i ? "L" : "M"}${((i / (h.length - 1)) * 600).toFixed(1)},${(76 - ((v - lo) / (hi - lo || 1)) * 72).toFixed(1)}`).join(" ");
+    document.getElementById("spark-p")?.setAttribute("d", d);
+  });
+</script>
