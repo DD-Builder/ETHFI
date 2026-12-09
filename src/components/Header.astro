@@ -1,0 +1,23 @@
+---
+import Logo from "./Logo.astro";
+const path = Astro.url.pathname;
+const links = [
+  ["/#check", "Start here"],
+  ["/gas", "Gas"],
+  ["/yields", "Yields"],
+  ["/wallets", "Wallets"],
+  ["/guides", "Guides"],
+  ["/about", "About"],
+];
+---
+<header class="top">
+  <Logo />
+  <nav aria-label="Main">
+    {links.map(([href, label]) => (
+      <a href={href} aria-current={path !== "/" && href.startsWith(path) ? "page" : undefined}>{label}</a>
+    ))}
+  </nav>
+  <div class="status lbl" title="Time shown in UTC — 'Z' (Zulu) is how pilots write it.">
+    <span class="breath" id="live-dot"></span><span id="live-state">Live · mainnet</span> · <span id="zulu">—</span>
+  </div>
+</header>

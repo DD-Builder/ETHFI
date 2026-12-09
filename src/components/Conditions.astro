@@ -1,0 +1,59 @@
+---
+import Signup from "./Signup.astro";
+import { THRESHOLDS } from "../lib/gas";
+interface Props { eyebrow?: string; heading?: boolean; }
+const { eyebrow = "02 · Conditions", heading = true } = Astro.props;
+const Cg = 2 * Math.PI * 48;
+---
+<section id="gas" aria-labelledby="gas-h">
+  {heading && (
+    <div class="sh">
+      <div><span class="lbl eyebrow">{eyebrow}</span><h2 id="gas-h">Is now a good time <b>to send?</b></h2></div>
+      <p>The answer first, then what common actions cost in dollars, updated with every block.</p>
+    </div>
+  )}
+  <div class="two">
+    <div class="card ans">
+      <span class="q">Conditions right now</span>
+      <div class="a"><b data-live="verdict-level" class="lv-cavu"><span data-live="verdict-word">—</span></b> <span id="ans-tail"></span></div>
+      <p class="gloss" data-live="verdict-gloss">Reading the network…</p>
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="48" fill="none" stroke="var(--hair)" stroke-width="10" />
+          <circle id="gr" cx="60" cy="60" r="48" fill="none" stroke="var(--mint)" stroke-width="10" stroke-dasharray={`0 ${Cg + 10}`} transform="rotate(-90 60 60)" style="transition:all .8s" />
+          <text id="grt" x="60" y="66" text-anchor="middle" font-family="Archivo Variable, sans-serif" font-size="22" font-weight="300" fill="var(--ink)">—</text>
+        </svg>
+        <p>Base fee in gwei. A full ring is {THRESHOLDS.fair} gwei, where fees start to bite. Fees change every 12 seconds; this updates live.</p>
+      </div>
+      <Signup />
+    </div>
+    <div>
+      <div class="card costs" id="costs" data-live-html="costs"><div><span class="unavail">Loading costs…</span></div></div>
+      <p class="src">Estimates use the current base fee; your wallet may add a small tip. Updated <span data-live="chain-ago">—</span>.</p>
+    </div>
+  </div>
+</section>
+<script>
+  import { onUpdate, chainOk, priceOk } from "../scripts/store";
+  import { costRows } from "../lib/render";
+  import { fmtGwei } from "../lib/format";
+  import { THRESHOLDS, verdict } from "../lib/gas";
+  const Cg = 2 * Math.PI * 48;
+  onUpdate((s) => {
+    const c = chainOk(s), p = priceOk(s);
+    const costs = document.getElementById("costs");
+    if (c) {
+      const v = verdict(c.baseFeeGwei, c.gasUsedRatio);
+      const tail = document.getElementById("ans-tail");
+      if (tail) tail.textContent = v.level === "cavu" ? "Fees are low." : v.level === "fair" ? "Fees are moderate." : "Fees are high.";
+      const gr = document.getElementById("gr");
+      gr?.setAttribute("stroke-dasharray", `${Cg * Math.min(1, c.baseFeeGwei / THRESHOLDS.fair)} ${Cg + 10}`);
+      gr?.setAttribute("stroke", v.level === "cavu" ? "var(--mint)" : v.level === "fair" ? "var(--amber)" : "var(--coral)");
+      const grt = document.getElementById("grt"); if (grt) grt.textContent = fmtGwei(c.baseFeeGwei);
+    }
+    if (costs) {
+      if (c && p) costs.innerHTML = costRows(c.baseFeeGwei, p.usd);
+      else if (s.chain && s.price) costs.innerHTML = '<div><span class="unavail">Data unavailable</span></div>';
+    }
+  });
+</script>

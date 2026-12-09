@@ -1,0 +1,29 @@
+---
+---
+<div class="readouts">
+  <div class="card ro" id="ro-block"><span class="lbl">Latest block</span><span class="v m" data-live="block">—</span><span class="s">new every ~12 s</span></div>
+  <div class="card ro" id="ro-gas"><span class="lbl">Gas</span><span class="v"><span data-live="basefee">—</span> <small>gwei</small></span><span class="s" data-live="verdict-short">—</span></div>
+  <div class="card ro" id="ro-send"><span class="lbl">Send ETH costs</span><span class="v" data-live="sendusd">—</span><span class="s">right now</span></div>
+  <div class="card ro" id="ro-eth"><span class="lbl">Ether</span><span class="v" data-live="ethusd">—</span><span class="s" data-live="eth-change">&nbsp;</span></div>
+  <div class="card feed m"><span class="lbl">Log · since you arrived</span><div id="feed" aria-live="off"></div></div>
+</div>
+<p class="src">Sources: public Ethereum node · CoinGecko · updated <span data-live="chain-ago">—</span></p>
+<script>
+  import { onUpdate, chainOk } from "../scripts/store";
+  import { fmtGwei, fmtInt } from "../lib/format";
+  const feed = document.getElementById("feed");
+  const flash = (id: string) => { const c = document.getElementById(id); if (!c) return; c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); };
+  onUpdate((s) => {
+    const c = chainOk(s);
+    if (!feed) return;
+    if (!c) { if (s.chain && !feed.children.length) feed.innerHTML = "<div>Data unavailable</div>"; return; }
+    if (!s.newBlock) return;
+    ["ro-block", "ro-gas", "ro-send"].forEach(flash);
+    const t = new Date(c.timestamp * 1000).toISOString().slice(11, 19);
+    const row = document.createElement("div");
+    row.innerHTML = `${t}Z &nbsp;<b>#${fmtInt(c.blockNumber)}</b> · ${Math.round(c.gasUsedRatio * 100)}% full · ${fmtGwei(c.baseFeeGwei)} gwei · ${c.txCount} tx`;
+    if (feed.firstElementChild?.textContent === "Data unavailable") feed.innerHTML = "";
+    feed.prepend(row);
+    while (feed.children.length > 3) feed.lastElementChild?.remove();
+  });
+</script>

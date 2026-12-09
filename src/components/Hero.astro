@@ -1,0 +1,46 @@
+---
+---
+<div class="hero">
+  <div class="copy">
+    <h1>Ethereum,<br /><b>plainly</b> explained.</h1>
+    <p class="sub">A calm, independent window onto the network: what it's doing right now, what it costs, and what to do before you buy.</p>
+    <div class="chips" aria-live="polite">
+      <span class="chip" id="chip-net"><i></i>Checking the network…</span>
+      <span class="chip" id="chip-gas"><i></i>Reading gas…</span>
+      <a class="chip risk" href="/guides/staking-and-restaking"><i></i>Restaking: read the risks first</a>
+    </div>
+    <div class="cta"><a class="btn p" href="#check">Start the checklist</a><a class="btn" href="#yields">Compare staking</a></div>
+  </div>
+  <div class="orbbox">
+    <canvas id="orb" role="img" aria-label="Live picture of the Ethereum network. Each ripple is a new block; bigger ripples are fuller blocks."></canvas>
+    <div class="legend" aria-hidden="true"><span>each ripple = a new block</span><span>bigger ripple = fuller block</span><span>tap a ripple for details</span></div>
+    <div class="tip" id="tip" aria-hidden="true"></div>
+    <div class="verdict">
+      <div class="v"><b data-live="verdict-level" class="lv-cavu"><span data-live="verdict-plain">Reading the network…</span></b></div>
+      <div class="h" data-live="verdict-line">Live data loads in a moment.</div>
+    </div>
+  </div>
+</div>
+<script>
+  import "../scripts/orb";
+  import { onUpdate, chainOk } from "../scripts/store";
+  import { verdict } from "../lib/gas";
+  const chip = (id: string, cls: string, txt: string) => {
+    const el = document.getElementById(id);
+    if (!el || el.textContent?.trim() === txt) return;
+    el.className = `chip ${cls} change`;
+    el.innerHTML = `<i></i>${txt}`;
+  };
+  onUpdate((s) => {
+    const c = chainOk(s);
+    if (!c) {
+      if (s.chain) { chip("chip-net", "", "Data unavailable"); chip("chip-gas", "", "Gas unknown"); }
+      return;
+    }
+    const v = verdict(c.baseFeeGwei, c.gasUsedRatio);
+    const busy = c.gasUsedRatio > 0.9;
+    chip("chip-net", busy ? "warn" : "ok", busy ? "Network busy" : "Network normal");
+    chip("chip-gas", v.level === "cavu" ? "ok" : "warn",
+      v.level === "cavu" ? "Gas low — good time to send" : v.level === "fair" ? "Gas moderate" : "Gas high — consider waiting");
+  });
+</script>

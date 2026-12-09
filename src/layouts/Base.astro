@@ -1,0 +1,60 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Atis from "../components/Atis.astro";
+import Footer from "../components/Footer.astro";
+import CommissionNotice from "../components/CommissionNotice.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  affiliate?: boolean;
+  /** Pages that render the notice themselves (e.g. home, next to the links). */
+  noticeInline?: boolean;
+}
+const { title, description, affiliate = false, noticeInline = false } = Astro.props;
+const fullTitle = title === "ethfi" ? "ethfi — Ethereum, plainly explained" : `${title} · ethfi`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const analytics = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F3F4F1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0F1614" media="(prefers-color-scheme: dark)" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ethfi" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/og.png", Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="bg" aria-hidden="true"></div>
+    <Header />
+    <Atis />
+    <main id="main" class="wrap">
+      {affiliate && !noticeInline && <div class="page-notice" style="padding-top:28px"><CommissionNotice /></div>}
+      <slot />
+    </main>
+    <Footer />
+    <script id="live-data" type="application/json">null</script>
+    <script>
+      import "../scripts/live";
+      import "../scripts/geo-gate";
+    </script>
+    {analytics && (
+      <script defer is:inline src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: analytics })}></script>
+    )}
+  </body>
+</html>

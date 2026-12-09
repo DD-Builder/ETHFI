@@ -1,0 +1,14 @@
+---
+import { AFFILIATES, linkFor, isGeoGated, type AffiliateId } from "../data/affiliates";
+interface Props { id: AffiliateId; label?: string; class?: string; }
+const { id, label, class: cls } = Astro.props;
+const gated = isGeoGated(id);
+---
+<a
+  href={linkFor(id)}
+  rel="sponsored noopener"
+  target="_blank"
+  class={cls}
+  data-geo-gated={gated ? "" : undefined}
+  hidden={gated}
+>{label ?? AFFILIATES[id].name}<span class="aff">partner</span></a>

@@ -1,0 +1,27 @@
+---
+---
+<section id="yields" aria-labelledby="y-h">
+  <div class="sh">
+    <div><span class="lbl eyebrow">03 · Range</span><h2 id="y-h">What would your ETH <b>earn in a year?</b></h2></div>
+    <p>Staking options side by side, in plain numbers, with the risk of each in one sentence. Yields change and are never guaranteed.</p>
+  </div>
+  <div class="calc"><label for="amt">If I stake</label><input id="amt" type="number" value="1" min="0" step="0.1" inputmode="decimal" /><span>ETH for a year…</span></div>
+  <div class="card yrows" id="yrows" data-live-html="yields"><div class="yr"><span class="unavail">Loading yields…</span></div></div>
+  <p class="src">Source: <span id="y-src">DefiLlama</span> · updated <span id="y-ago">—</span> · Not financial advice. <a href="/yields">See all options →</a></p>
+</section>
+<script>
+  import { onUpdate, priceOk } from "../scripts/store";
+  import { yieldRows } from "../lib/render";
+  import { timeAgo } from "../lib/format";
+  import type { YieldRow } from "../lib/yields";
+  let rows: YieldRow[] | null = null, updatedAt = "", px: number | null = null;
+  const box = document.getElementById("yrows"), amt = document.getElementById("amt") as HTMLInputElement | null;
+  const render = () => { if (box && rows) box.innerHTML = yieldRows(rows, Number(amt?.value) || 0, px); };
+  amt?.addEventListener("input", render);
+  onUpdate((s) => { const p = priceOk(s); if (p && p.usd !== px) { px = p.usd; render(); } });
+  fetch("/api/yields").then((r) => r.json()).then((j) => {
+    if (j.status === "ok") { rows = j.data; updatedAt = j.updatedAt; render(); }
+    else if (box) box.innerHTML = '<div class="yr"><span class="unavail">Data unavailable</span></div>';
+  }).catch(() => { if (box) box.innerHTML = '<div class="yr"><span class="unavail">Data unavailable</span></div>'; });
+  setInterval(() => { const a = document.getElementById("y-ago"); if (a && updatedAt) a.textContent = timeAgo(updatedAt, Date.now()); }, 1000);
+</script>

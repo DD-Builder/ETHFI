@@ -1,0 +1,58 @@
+---
+import { STEPS } from "../data/checklist";
+import AffiliateLink from "./AffiliateLink.astro";
+const C = 2 * Math.PI * 50;
+---
+<section id="check" aria-labelledby="check-h">
+  <div class="sh">
+    <div><span class="lbl eyebrow">01 · Pre-flight</span><h2 id="check-h">Before you buy crypto: <b>a pre-flight checklist.</b></h2></div>
+    <p>Pilots run a checklist before every flight, however many hours they have. Six steps before your first purchase, each with a short guide.</p>
+  </div>
+  <div class="chk">
+    <div class="card prog">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="var(--hair)" stroke-width="6" />
+        <circle id="pr" cx="60" cy="60" r="50" fill="none" stroke="var(--mint)" stroke-width="6" stroke-linecap="round" stroke-dasharray={`0 ${C + 10}`} transform="rotate(-90 60 60)" style="transition:stroke-dasharray .6s" />
+        <text id="pt" x="60" y="68" text-anchor="middle" font-family="Archivo Variable, sans-serif" font-size="26" font-weight="300" fill="var(--ink)">0 / 6</text>
+      </svg>
+      <div><div class="t" id="ptl" aria-live="polite">Checklist in progress.</div><p>Read each challenge, confirm the response. Your progress stays on this device.</p></div>
+    </div>
+    <ol class="steps" id="steps">
+      {STEPS.map((s, i) => (
+        <li class="card step" data-i={i}>
+          <input class="box" type="checkbox" id={`step-${i}`} />
+          <div>
+            <h3><label for={`step-${i}`}>{i + 1}. {s.challenge}</label><span class="lead" aria-hidden="true"></span><span class="resp">{s.response}</span></h3>
+            <p>{s.detail}</p>
+            <div class="links">
+              <a href={s.guide.href}>{s.guide.label}</a>
+              {s.partners.map((id) => <AffiliateLink id={id} />)}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <p class="note">Links marked <span class="aff">partner</span> may earn us a commission at no cost to you. We only list licensed, well-known companies. <a href="/how-we-earn">See every partner and how we're paid</a>.</p>
+</section>
+<script>
+  const KEY = "ethfi:preflight";
+  const C = 2 * Math.PI * 50;
+  const boxes = [...document.querySelectorAll<HTMLInputElement>("#steps .box")];
+  let done: number[] = [];
+  try { done = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { done = []; }
+  boxes.forEach((b, i) => (b.checked = done.includes(i)));
+  function render() {
+    const n = boxes.filter((b) => b.checked).length;
+    boxes.forEach((b) => b.closest(".step")?.classList.toggle("done", b.checked));
+    document.getElementById("pr")?.setAttribute("stroke-dasharray", `${(C * n) / 6} ${C + 10}`);
+    const pt = document.getElementById("pt"); if (pt) pt.textContent = `${n} / 6`;
+    const ptl = document.getElementById("ptl");
+    if (ptl) ptl.innerHTML = n === 6 ? "Bravo Zulu.<small>Cleared for takeoff.</small>" : n >= 3 ? "Halfway there." : "Checklist in progress.";
+  }
+  boxes.forEach((b) => b.addEventListener("change", () => {
+    try { localStorage.setItem(KEY, JSON.stringify(boxes.flatMap((x, i) => (x.checked ? [i] : [])))); } catch { /* private mode */ }
+    render();
+  }));
+  render();
+</script>

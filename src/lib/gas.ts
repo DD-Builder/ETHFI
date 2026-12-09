@@ -20,6 +20,7 @@ export interface Verdict {
   line: string; // one-sentence explanation
   atis: string; // ATIS "conditions" phrase
   gloss: string; // explanation under the pilot word
+  short: string; // a few words for small readouts
 }
 
 export function verdict(baseFeeGwei: number, gasUsedRatio: number): Verdict {
@@ -30,18 +31,18 @@ export function verdict(baseFeeGwei: number, gasUsedRatio: number): Verdict {
   if (level === "cavu")
     return {
       level, word: "CAVU.", plain: "Calm — a good time to send", line: `${full} and fees are low.`,
-      atis: "CAVU — GOOD TIME TO SEND",
+      atis: "CAVU — GOOD TIME TO SEND", short: "low — cheap to send",
       gloss: "Ceiling and visibility unlimited — pilot shorthand for perfect conditions. A good time to send.",
     };
   if (level === "fair")
     return {
       level, word: "Fair.", plain: "Moderate — fine for most things", line: `${full} and fees are moderate.`,
-      atis: "FAIR — FINE FOR MOST THINGS",
+      atis: "FAIR — FINE FOR MOST THINGS", short: "moderate",
       gloss: "Fine for most things; big or non-urgent transactions can wait for clearer skies.",
     };
   return {
     level, word: "Marginal.", plain: "Busy — consider waiting", line: `${full} and fees are high.`,
-    atis: "MARGINAL — CONSIDER WAITING",
+    atis: "MARGINAL — CONSIDER WAITING", short: "high — consider waiting",
     gloss: "Fees are high right now. Unless it's urgent, waiting an hour or two usually costs less.",
   };
 }

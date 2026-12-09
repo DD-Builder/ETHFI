@@ -1,0 +1,40 @@
+---
+interface Props { cta?: string; }
+const { cta = "Email me when gas is low" } = Astro.props;
+---
+<div class="signup-wrap">
+  <form class="signup" action="/api/subscribe" method="post" data-signup>
+    <label class="sr" for="email-in">Email address</label>
+    <input id="email-in" type="email" name="email" required placeholder="you@example.com" autocomplete="email" />
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <button class="btn p" type="submit">{cta}</button>
+  </form>
+  <p class="signup-msg" aria-live="polite"></p>
+  <p class="small">The weekly "network weather" email plus a heads-up when fees drop. Confirm by email first; unsubscribe in one click. <a href="/privacy">Privacy</a>.</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLFormElement>("form[data-signup]").forEach((form) => {
+    const msg = form.parentElement?.querySelector<HTMLElement>(".signup-msg");
+    const btn = form.querySelector<HTMLButtonElement>("button");
+    const say = (t: string) => { if (msg) msg.textContent = t; };
+    // Hide the form politely if the email service isn't set up yet.
+    fetch("/api/subscribe").then((r) => r.json()).then((j) => {
+      if (j && j.configured === false) { form.hidden = true; say("Email updates open soon."); }
+    }).catch(() => {});
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      if (btn) btn.disabled = true;
+      try {
+        const r = await fetch("/api/subscribe", { method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email: data.get("email"), website: data.get("website") }) });
+        const j = await r.json().catch(() => ({}));
+        if (j.ok) { form.reset(); say("Check your inbox to confirm. Nothing is sent until you do."); }
+        else if (j.reason === "invalid-email") say("That email address doesn't look right.");
+        else if (j.reason === "not-configured") say("Email updates open soon.");
+        else say("Couldn't sign you up just now. Please try again later.");
+      } catch { say("Couldn't sign you up just now. Please try again later."); }
+      if (btn) btn.disabled = false;
+    });
+  });
+</script>
