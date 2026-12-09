@@ -16,6 +16,8 @@ export interface Affiliate {
   blurb: string;
   /** Roughly how we are paid, for /how-we-earn. Keep honest and general. */
   terms: string;
+  /** Our own financial interest in the company, disclosed wherever we link to it. */
+  interest?: string;
 }
 
 export const AFFILIATES = {
@@ -58,6 +60,7 @@ export const AFFILIATES = {
     affiliateUrl: "",
     blurb: "US-listed public company and licensed exchange.",
     terms: "A referral fee if you sign up and trade after clicking. Not shown in the UK.",
+    interest: "People connected to this site own Coinbase shares.",
   },
   kraken: {
     name: "Kraken",

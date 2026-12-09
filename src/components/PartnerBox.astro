@@ -11,7 +11,7 @@ const anyExchange = ids.some((id) => AFFILIATES[id].category === "exchange");
     <ul style="list-style:none;margin-top:12px;display:grid;gap:12px">
       {ids.map((id) => (
         <li data-geo-gated={AFFILIATES[id].category === "exchange" ? "" : undefined} hidden={AFFILIATES[id].category === "exchange"}>
-          <AffiliateLink id={id} /> <span style="color:var(--ink2);font-size:14.5px">— {AFFILIATES[id].blurb}</span>
+          <AffiliateLink id={id} /> <span style="color:var(--ink2);font-size:14.5px">— {AFFILIATES[id].blurb}{(AFFILIATES[id] as any).interest && <em style="font-style:normal;color:var(--ambertx)"> {(AFFILIATES[id] as any).interest}</em>}</span>
         </li>
       ))}
     </ul>

@@ -19,7 +19,7 @@ const ids = Object.keys(AFFILIATES) as AffiliateId[];
             <thead><tr><th scope="col">Company</th><th scope="col">What they are</th><th scope="col">How we're paid</th></tr></thead>
             <tbody>
               {ids.filter((id) => AFFILIATES[id].category === cat).map((id) => (
-                <tr><td><a href={linkFor(id)} rel="sponsored noopener" target="_blank">{AFFILIATES[id].name}</a></td><td>{AFFILIATES[id].blurb}</td><td>{AFFILIATES[id].terms}</td></tr>
+                <tr><td><a href={linkFor(id)} rel="sponsored noopener" target="_blank">{AFFILIATES[id].name}</a></td><td>{AFFILIATES[id].blurb}</td><td>{AFFILIATES[id].terms}{(AFFILIATES[id] as any).interest && <><br /><strong>{(AFFILIATES[id] as any).interest}</strong></>}</td></tr>
               ))}
             </tbody>
           </table>
@@ -28,6 +28,9 @@ const ids = Object.keys(AFFILIATES) as AffiliateId[];
     ))}
     <p class="note" data-geo-alt>Exchange partners aren't listed in some regions, including the UK, where we don't promote exchanges.</p>
     <div class="prose" style="margin-top:50px">
+      <h2>Our own financial interests</h2>
+      <p>People connected to this site own shares in <strong>Coinbase</strong>, and in <strong>Consensys</strong>, the company behind the MetaMask wallet, where one of them also works. We say so next to every Coinbase link and mention. We don't currently recommend MetaMask or any other Consensys product; if we ever do, we'll say so right there too.</p>
+      <p>These interests don't change what we write. Where Coinbase appears, it's beside alternatives, and the staking table ranks providers by data, not by who we know.</p>
       <h2>Our rules</h2>
       <ul>
         <li>Every partner link is marked <span class="aff">partner</span> and uses <code>rel="sponsored"</code>.</li>

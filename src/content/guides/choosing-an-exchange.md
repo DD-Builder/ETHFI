@@ -104,6 +104,6 @@ Walk away if you see any of these:
 
 ## Examples of long-running US exchanges
 
-Two long-running US exchanges that, at the time of writing, hold the kinds of registrations and licences described above are **Coinbase** and **Kraken**. Coinbase is a publicly traded company, which means it files audited financial reports. Kraken has operated since the early 2010s. Both offer app-based 2FA, security key support and withdrawal controls.
+Two long-running US exchanges that, at the time of writing, hold the kinds of registrations and licences described above are **Coinbase** and **Kraken**. Coinbase is a publicly traded company, which means it files audited financial reports. Kraken has operated since the early 2010s. Both offer app-based 2FA, security key support and withdrawal controls. (Disclosure: people connected to this site own Coinbase shares. See [how we earn](/how-we-earn).)
 
 They are examples, not recommendations, and other licensed options exist. Availability, products and fees change, and some features vary by state. Do your own checks using the steps above before opening any account.
