@@ -222,3 +222,18 @@ test("staking explainer covers every token in the yields table", async ({ page }
   await expect(page.locator("#cbeth")).toContainText("own Coinbase shares");
   await expect(page.locator("#weeth")).toContainText("not affiliated with ether.fi");
 });
+
+test("no clipped numbers or sideways scrolling on phone and desktop widths", async ({ page }) => {
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/", "/gas", "/staking-queue", "/yields", "/convert", "/weather", "/wallets", "/staking-tokens"]) {
+      await page.goto(path);
+      const r = await page.evaluate(() => ({
+        sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        clipped: [...document.querySelectorAll<HTMLElement>(".ro .v, .side-stat")].filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
+      }));
+      expect(r.sideways, `${path} at ${width}px scrolls sideways`).toBeLessThanOrEqual(0);
+      expect(r.clipped, `${path} at ${width}px clips`).toEqual([]);
+    }
+  }
+});

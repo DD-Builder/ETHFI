@@ -15,11 +15,11 @@ import { QUEUE_FAQ, faqJsonLd } from "../data/faqs";
 
   <section aria-labelledby="q-h" class="card panel">
     <h2 id="q-h" class="lbl">Entry queue</h2>
-    <div class="tiles tiles4" style="margin-top:14px">
+    <div class="qtiles" style="margin-top:14px">
       <div class="ro"><span class="lbl">ETH waiting</span><span class="v" data-live="q-eth">—</span></div>
-      <div class="ro"><span class="lbl">Estimated wait</span><span class="v" data-live="q-wait">—</span></div>
-      <div class="ro"><span class="lbl">Deposits waiting</span><span class="v" data-live="q-count">—</span></div>
-      <div class="ro"><span class="lbl">Beacon chain</span><span class="v"><span class="pill-ok"><i></i><span data-live="q-final">—</span></span></span></div>
+      <div class="ro"><span class="lbl">Wait</span><span class="v" data-live="q-wait">—</span></div>
+      <div class="ro"><span class="lbl">Deposits</span><span class="v" data-live="q-count">—</span></div>
+      <div class="ro"><span class="lbl">Finality</span><span class="v"><span class="pill-ok"><i></i><span data-live="q-final">—</span></span></span></div>
     </div>
     <div class="qbar" aria-hidden="true">
       <div class="meter"><i class="meter-fill" data-live-style="q-pct" style="width:0%"></i></div>
@@ -49,7 +49,7 @@ import { QUEUE_FAQ, faqJsonLd } from "../data/faqs";
     <aside class="card panel" aria-label="Skip the queue">
       <span class="lbl">Good to know</span>
       <div class="side-row"><span class="side-stat">57,600 ETH</span><span class="small">the most that can start validating each day</span></div>
-      <div class="side-row"><span class="small">Beacon chain: <span data-live="q-final">—</span></span></div>
+      <div class="side-row"><span class="small">Beacon chain finality: <span data-live="q-final">—</span></span></div>
       <div class="side-row"><span class="lbl">Don't want to wait?</span><p class="small" style="margin-top:8px;color:var(--ink2)">Staking tokens can be bought straight away and start earning at once. Each has its own risks.</p><p style="margin-top:10px"><a href="/staking-tokens">Staking tokens explained →</a><br /><a href="/yields">Compare rates and risks →</a></p></div>
     </aside>
   </section>

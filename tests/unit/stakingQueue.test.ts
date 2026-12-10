@@ -18,7 +18,7 @@ describe("staking queue page", () => {
     expect(v["q-eth"]).toBe("397,633 ETH");
     expect(v["q-count"]).toBe("4,458");
     expect(v["q-wait"]).toBe("about 6.9 days"); // 397,633 / 256 epochs × 6.4 min
-    expect(v["q-final"]).toBe("Finalizing normally");
+    expect(v["q-final"]).toBe("Normal");
     expect(v["q-updated"]).toBe("2026-12-10 16:15 UTC");
     expect(queueValues([[T, 9, 1, 1, 256]], T)!["q-final"]).toContain("Delayed");
   });
