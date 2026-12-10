@@ -21,20 +21,19 @@ import { QUEUE_FAQ, faqJsonLd } from "../data/faqs";
       <div class="ro"><span class="lbl">Deposits waiting</span><span class="v" data-live="q-count">—</span></div>
       <div class="ro"><span class="lbl">Beacon chain</span><span class="v" style="font-size:18px" data-live="q-final">—</span></div>
     </div>
+    <div class="qbar" aria-hidden="true">
+      <div class="meter"><i class="meter-fill" data-live-style="q-pct" style="width:0%"></i></div>
+      <div class="ticks"><span>today</span><span>1 week</span><span>2 weeks</span></div>
+    </div>
     <p class="src">Reading at <span data-live="q-updated">— (no recent reading; check back shortly)</span> · Max pace <span data-live="q-churn">256 ETH per epoch</span> · Source: a public beacon node, standard Beacon API · The wait assumes the queue moves at the maximum pace.</p>
   </section>
 
   <section aria-labelledby="hist-h">
     <h2 id="hist-h">The last two weeks</h2>
-    <div class="card tablebox" style="margin-top:14px">
-      <table class="data">
-        <thead><tr><th scope="col">Day (UTC)</th><th scope="col">ETH waiting</th><th scope="col">Deposits</th><th scope="col">Est. wait</th></tr></thead>
-        <tbody data-live-html="queue-history"><tr><td colspan="4" class="unavail">History builds up from December 10, 2026, one reading a day.</td></tr></tbody>
-      </table>
-    </div>
+    <div data-live-html="queue-history"><p class="small" style="color:var(--ink2)">Readings started December 10, 2026; a daily table appears here from day 3.</p></div>
   </section>
 
-  <section aria-labelledby="what-h">
+  <section aria-labelledby="what-h" class="withside">
     <div class="prose narrow">
       <h2 id="what-h">What the queue is</h2>
       <p>When someone deposits ETH to run a new validator, it doesn't start working straight away. Ethereum only lets a limited amount of new stake in at a time, so the group securing the network can't change suddenly. Everything above that limit waits in the <strong>entry queue</strong>.</p>
@@ -47,6 +46,11 @@ import { QUEUE_FAQ, faqJsonLd } from "../data/faqs";
       </ul>
       <p class="small">This page tracks the entry queue only, not the exit queue. Figures update hourly and are a guide, not a promise. Not financial advice. The <a href="/weather">weekly network weather</a> includes the queue in its summary.</p>
     </div>
+    <aside class="card panel" aria-label="Skip the queue">
+      <span class="lbl">The queue right now</span>
+      <div class="side-row"><span class="side-stat" data-live="q-eth">—</span><span class="small">waiting · <span data-live="q-wait">—</span></span></div>
+      <div class="side-row"><span class="lbl">Don't want to wait?</span><p class="small" style="margin-top:8px;color:var(--ink2)">Staking tokens can be bought straight away and start earning at once. Each has its own risks.</p><p style="margin-top:10px"><a href="/staking-tokens">Staking tokens explained →</a><br /><a href="/yields">Compare rates and risks →</a></p></div>
+    </aside>
   </section>
   <Faq items={QUEUE_FAQ} />
 </Base>

@@ -10,6 +10,13 @@ const links = [
   ["/guides", "Guides"],
   ["/about", "About"],
 ];
+/** The phone menu adds the tools that don't fit in the desktop bar. */
+const more = [
+  ["/staking-queue", "Staking queue"],
+  ["/staking-tokens", "Staking tokens explained"],
+  ["/convert", "Unit converter"],
+  ["/glossary", "Glossary"],
+];
 ---
 <header class="top">
   <Logo />
@@ -18,6 +25,14 @@ const links = [
       <a href={href} aria-current={path !== "/" && href.startsWith(path) ? "page" : undefined}>{label}</a>
     ))}
   </nav>
+  <details class="mnav">
+    <summary aria-label="Menu"><span>Menu</span><i aria-hidden="true"></i></summary>
+    <nav aria-label="Main (mobile)" class="mnav-panel card">
+      {links.map(([href, label]) => (<a href={href} aria-current={path !== "/" && href.startsWith(path) ? "page" : undefined}>{label}</a>))}
+      <span class="lbl mnav-sub">Tools</span>
+      {more.map(([href, label]) => (<a href={href} class="mnav-small" aria-current={href === path ? "page" : undefined}>{label}</a>))}
+    </nav>
+  </details>
   <div class="status lbl" title="Time shown in UTC — 'Z' (Zulu) is how pilots write it.">
     <span class="breath" id="live-dot"></span><span id="live-state">Live · mainnet</span> · <span id="zulu">—</span>
   </div>

@@ -2,19 +2,24 @@
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
+const WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen"];
+const count = WORDS[guides.length] ?? String(guides.length);
+const mins = (body = "") => Math.max(2, Math.round(body.split(/\s+/).filter(Boolean).length / 220));
+const month = (d: Date) => d.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 ---
-<Base title="Guides" description="Seven plain-English Ethereum guides: what it is, hardware wallets, recovery phrases, scams, staking and restaking, exchanges and US taxes.">
+<Base title="Guides" description={`${count} plain-English Ethereum guides: what it is, hardware wallets, recovery phrases, scams, staking, exchanges, gas fees, layer 2s, token approvals, ETFs and US taxes.`}>
   <div class="page-head">
     <span class="lbl eyebrow">Guides</span>
     <h1>Read these <b>before you fly.</b></h1>
-    <p>Seven short guides, written to be read once and remembered. Each is dated and reviewed; none is financial advice.</p>
+    <p>{count} short guides, written to be read once and remembered. Each is dated and reviewed; none is financial advice.</p>
   </div>
   <ol class="guide-cards">
-    {guides.map((g) => (
-      <li><a class="card" href={`/guides/${g.id}`}>
-        <span class="lbl">{String(g.data.order).padStart(2, "0")}</span>
+    {guides.map((g, i) => (
+      <li class={i === 0 ? "feature" : undefined}><a class="card" href={`/guides/${g.id}`}>
+        <span class="lbl">{i === 0 ? "Start here · " : ""}{String(g.data.order).padStart(2, "0")}</span>
         <h2>{g.data.title}</h2>
         <p>{g.data.summary}</p>
+        <span class="gmeta"><span>{mins(g.body)} min read</span><span>Reviewed {month(g.data.reviewed)}</span></span>
       </a></li>
     ))}
   </ol>

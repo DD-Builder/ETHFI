@@ -6,6 +6,8 @@ const { items, id = "faq-h", title = "Questions people ask" } = Astro.props;
 <section aria-labelledby={id}>
   <div class="prose narrow">
     <h2 id={id}>{title}</h2>
-    {items.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+    <div class="faq">
+      {items.map((f, i) => (<details open={i === 0}><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+    </div>
   </div>
 </section>

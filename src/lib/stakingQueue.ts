@@ -27,6 +27,7 @@ export function queueValues(samples: BeaconSample[], nowSec: number): Record<str
     "q-churn": `${fmtEth(churn)} ETH per epoch (about ${fmtEth(churn * 225)} ETH a day)`,
     "q-final": lag <= FINALITY_OK_LAG ? "Finalizing normally" : `Delayed (${lag} epochs behind)`,
     "q-updated": utc(t),
+    "q-pct": String(Math.min(100, Math.round(((queueDays(qEth, churn) ?? 0) / 14) * 100))),
   };
 }
 

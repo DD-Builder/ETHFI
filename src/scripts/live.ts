@@ -3,8 +3,17 @@ import { onUpdate, publish, chainOk, priceOk, state } from "./store";
 import { fmtGwei, fmtInt, fmtUsd, natoLetter, timeAgo, zulu } from "../lib/format";
 import { costUsd, verdict } from "../lib/gas";
 
+import { countTo, replay } from "./motion";
+
 const $$ = (key: string) => document.querySelectorAll<HTMLElement>(`[data-live="${key}"]`);
-const setAll = (key: string, text: string) => $$(key).forEach((el) => { if (el.textContent !== text) el.textContent = text; });
+/** Numbers that count to their new value instead of jumping. */
+const COUNT = new Set(["block", "basefee", "ethusd", "sendusd"]);
+const setAll = (key: string, text: string) => $$(key).forEach((el) => {
+  if (el.textContent === text) return;
+  if (key === "atis-letter" && el.textContent && el.textContent !== "\u2014") replay(el, "roll");
+  if (COUNT.has(key) && el.textContent && el.textContent !== "—") countTo(el, text);
+  else el.textContent = text;
+});
 
 async function getJson(url: string): Promise<any> {
   try {
@@ -57,6 +66,21 @@ onUpdate((s) => {
   } else if (s.price) setAll("ethusd", "—");
   if (c && p) setAll("sendusd", fmtUsd(costUsd(21000, c.baseFeeGwei, p.usd)));
 });
+
+// Slot timer: a bar that fills over the ~12 seconds between blocks, from the real block time.
+const SLOT = 12_000;
+function slotTick() {
+  const fills = document.querySelectorAll<HTMLElement>("[data-slot]");
+  if (!fills.length) return;
+  const c = state.chain?.status === "ok" ? state.chain.data : null;
+  if (!c) { fills.forEach((f) => { f.style.transform = "scaleX(0)"; }); return; }
+  const since = Date.now() - c.timestamp * 1000;
+  const k = Math.max(0, Math.min(1, since / SLOT));
+  fills.forEach((f) => { f.style.transform = `scaleX(${k.toFixed(3)})`; f.classList.toggle("due", since > SLOT); });
+  const left = Math.ceil((SLOT - since) / 1000);
+  setAll("next-block", since < 0 ? "new every ~12 s" : left > 0 ? `next block in ~${left} s` : "next block any moment");
+}
+setInterval(slotTick, 250);
 
 // "updated N ago" labels
 setInterval(() => {

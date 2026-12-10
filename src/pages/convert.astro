@@ -99,7 +99,8 @@ import { CONVERT_FAQ, faqJsonLd } from "../data/faqs";
   // Fee calculator
   const act = document.getElementById("fee-action") as HTMLSelectElement;
   const gas = document.getElementById("fee-gas") as HTMLInputElement;
-  const liveStr = (g: number) => g.toFixed(9).replace(/\.?0+$/, "") || "0";
+  const liveStr = (g: number) => (g < 10 ? g.toFixed(3) : g.toFixed(1)).replace(/\.?0+$/, "") || "0";
+  const groupGas = (v: string) => { const n = Number(v.replace(/[,\s]/g, "")); return Number.isFinite(n) && n > 0 ? n.toLocaleString("en-US") : v; };
   const gwei = document.getElementById("fee-gwei") as HTMLInputElement;
   const outEth = document.getElementById("fee-eth")!, outUsd = document.getElementById("fee-usd")!;
   let liveGwei: number | null = null, userSetGwei = false;
@@ -110,8 +111,10 @@ import { CONVERT_FAQ, faqJsonLd } from "../data/faqs";
     outEth.textContent = fromWei(w, "eth").replace(/^(\d+\.\d{0,8}).*$/, "$1") || "0";
     outUsd.textContent = ethUsd ? fmtUsd(weiToUsd(w, ethUsd)) : "—";
   }
-  act.addEventListener("change", () => { if (act.value !== "custom") gas.value = act.value; else gas.focus(); fee(); });
-  gas.addEventListener("input", () => { act.value = [...act.options].some((o) => o.value === gas.value) ? gas.value : "custom"; fee(); });
+  act.addEventListener("change", () => { if (act.value !== "custom") gas.value = groupGas(act.value); else gas.focus(); fee(); });
+  gas.addEventListener("input", () => { const raw = gas.value.replace(/[,\s]/g, ""); act.value = [...act.options].some((o) => o.value === raw) ? raw : "custom"; fee(); });
+  gas.addEventListener("blur", () => { gas.value = groupGas(gas.value); });
+  gas.value = groupGas(gas.value);
   gwei.addEventListener("input", () => { userSetGwei = true; fee(); });
   document.getElementById("fee-live")?.addEventListener("click", () => {
     userSetGwei = false;

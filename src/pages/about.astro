@@ -6,13 +6,14 @@ import Base from "../layouts/Base.astro";
     <span class="lbl eyebrow">About</span>
     <h1>Independent, <b>and plain about it.</b></h1>
   </div>
+  <div class="withside">
   <div class="prose narrow">
     <p>ethfi is a small, independent guide to Ethereum: live network conditions in plain English, honest comparisons, and short guides that help newcomers avoid costly mistakes.</p>
     <h2>Who runs it</h2>
     <p>The site is operated by <strong>Dinosaur Dog, LLC</strong>, a blockchain and trading-technology consultancy working since 2017.</p>
     <ul>
       <li>Dinosaur Dog was <a href="https://entethalliance.org/enterprise-ethereum-alliance-expands-dramatically-announcing-86-new-members/" rel="noopener" target="_blank">an early member of the Enterprise Ethereum Alliance (2017)</a>, joining in May 2017, three months after the alliance launched, alongside banks and technology companies exploring Ethereum for business.</li>
-      <li>It has advised banks, hedge funds and investment firms in Japan, Europe and the United States.</li>
+      <li>It has advised banks, hedge funds and investment firms in Asia, Europe and North America.</li>
       <li>It has spoken at industry symposiums and conferences in the US.</li>
       <li>Its work includes building and advising on quantitative and algorithmic trading systems.</li>
     </ul>
@@ -29,5 +30,13 @@ import Base from "../layouts/Base.astro";
     <p>Network data comes from public Ethereum nodes, prices from CoinGecko (with Kraken and Coinbase Exchange as backups), and staking yields from DefiLlama. Every number shows its source and how fresh it is. If a source fails, we say "Data unavailable" rather than show stale numbers.</p>
     <h2>Contact</h2>
     <p>Corrections and questions: <a href="mailto:hello@ethfi.xyz">hello@ethfi.xyz</a>. We read everything; we will never ask you for funds or keys.</p>
+  </div>
+  <aside class="card panel" aria-label="At a glance">
+    <span class="lbl">At a glance</span>
+    <div class="side-row"><span class="side-stat">2017</span><span class="small">Working with blockchain and trading technology since</span></div>
+    <div class="side-row"><span class="side-stat">EEA</span><span class="small">Early member of the Enterprise Ethereum Alliance, May 2017</span></div>
+    <div class="side-row"><span class="side-stat" style="font-size:22px">Asia · Europe · North America</span><span class="small">Where banks, hedge funds and investment firms have been advised</span></div>
+    <div class="side-row"><span class="lbl">We never</span><ul class="short" style="font-size:14.5px;margin-top:8px"><li>ask you to connect a wallet</li><li>ask for a recovery phrase</li><li>sell a token or product</li></ul></div>
+  </aside>
   </div>
 </Base>
