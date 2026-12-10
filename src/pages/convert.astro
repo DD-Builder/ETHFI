@@ -1,0 +1,130 @@
+---
+import Base from "../layouts/Base.astro";
+import { ACTIONS } from "../lib/gas";
+---
+<Base title="ETH, gwei and wei converter · gas fee calculator" image="/og/convert.png" description="Convert between ETH, gwei, wei and US dollars exactly, and work out what a transaction costs from its gas and the gas price. Free, no sign-up." jsonLd={[
+  { "@type": "WebApplication", name: "ETH, gwei and wei converter", url: "https://ethfi.xyz/convert", applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, publisher: { "@id": "https://ethfi.xyz/#org" } },
+]}>
+  <div class="page-head">
+    <span class="lbl eyebrow">Tools</span>
+    <h1>Converter &amp; <b>fee calculator.</b></h1>
+    <p>Type in any box and the others update. The ETH, gwei and wei maths is exact, down to the last wei. Dollar figures use the live ETH price.</p>
+  </div>
+
+  <section aria-labelledby="cv-h" class="card panel">
+    <h2 id="cv-h" class="lbl">Unit converter</h2>
+    <div class="cvgrid" id="cv">
+      <label><span>ETH</span><input data-unit="eth" inputmode="decimal" autocomplete="off" spellcheck="false" value="1" /></label>
+      <label><span>gwei</span><input data-unit="gwei" inputmode="decimal" autocomplete="off" spellcheck="false" /></label>
+      <label><span>US dollars</span><input data-unit="usd" inputmode="decimal" autocomplete="off" spellcheck="false" /></label>
+      <label class="wide"><span>wei</span><input data-unit="wei" inputmode="numeric" autocomplete="off" spellcheck="false" /></label>
+    </div>
+    <p class="cvmsg" id="cv-msg" role="status" aria-live="polite"></p>
+    <p class="src">1 ETH = 1,000,000,000 gwei = 1,000,000,000,000,000,000 wei · ETH price <span data-live="ethusd">—</span> from CoinGecko</p>
+  </section>
+
+  <section aria-labelledby="fee-h" class="card panel" style="margin-top:14px">
+    <h2 id="fee-h" class="lbl">What will this transaction cost?</h2>
+    <div class="cvgrid">
+      <label><span>What are you doing?</span>
+        <select id="fee-action">
+          {ACTIONS.map((a) => <option value={a.gas}>{a.label}</option>)}
+          <option value="custom">Something else (enter gas)</option>
+        </select>
+      </label>
+      <label><span>Gas units</span><input id="fee-gas" inputmode="numeric" autocomplete="off" value={String(ACTIONS[0].gas)} /></label>
+      <label><span>Gas price (gwei)</span><input id="fee-gwei" inputmode="decimal" autocomplete="off" value="1" /></label>
+    </div>
+    <div class="tiles" style="margin-top:18px">
+      <div class="ro"><span class="lbl">Cost in ETH</span><span class="v" id="fee-eth">—</span></div>
+      <div class="ro"><span class="lbl">Cost in dollars</span><span class="v" id="fee-usd">—</span></div>
+      <div class="ro"><span class="lbl">Right now</span><span class="v" style="font-size:18px" id="fee-now"><span data-live="verdict-short">—</span></span></div>
+    </div>
+    <p class="src">Gas price starts at the live standard price (base fee + typical tip) · <button type="button" class="linkish" id="fee-live">use live price</button> · Gas amounts are typical; your wallet shows the exact figure before you confirm.</p>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <div class="prose narrow">
+      <h2 id="how-h">The units, in one minute</h2>
+      <p><strong>Wei</strong> is the smallest unit of ETH. Every balance on Ethereum is really a whole number of wei. <strong>Gwei</strong> means a billion wei, which is a convenient size for gas prices. <strong>ETH</strong> is a billion gwei.</p>
+      <p>A transaction's fee is <em>gas used × gas price</em>. Sending ETH uses 21,000 gas. At a gas price of 1 gwei that is 21,000 gwei, or 0.000021 ETH. The <a href="/gas">gas tracker</a> shows the live price, and <a href="/guides/gas-fees-explained">Gas fees, explained</a> covers the details.</p>
+      <p>Wallets and block explorers sometimes show amounts in wei, which is why you might see a balance like 1500000000000000000. That is 1.5 ETH.</p>
+      <p class="small">Calculations run in your browser; nothing you type is sent anywhere. Not financial advice.</p>
+    </div>
+  </section>
+</Base>
+<script>
+  import { onUpdate, chainOk, priceOk } from "../scripts/store";
+  import { toWei, fromWei, group, usdToWei, weiToUsd, feeWei, type Unit } from "../lib/units";
+  import { fmtUsd } from "../lib/format";
+
+  let ethUsd: number | null = null;
+  let lastWei: bigint | null = 10n ** 18n;
+  let lastEdited: Unit | "usd" = "eth";
+  const inputs = [...document.querySelectorAll<HTMLInputElement>("#cv input")];
+  const msg = document.getElementById("cv-msg");
+
+  function fill(except: string) {
+    for (const el of inputs) {
+      const u = el.dataset.unit!;
+      if (u === except) continue;
+      if (lastWei === null) { el.value = ""; continue; }
+      if (u === "usd") el.value = ethUsd ? weiToUsd(lastWei, ethUsd).toFixed(2) : "";
+      else el.value = group(fromWei(lastWei, u as Unit));
+    }
+  }
+
+  for (const el of inputs) {
+    el.addEventListener("input", () => {
+      const u = el.dataset.unit!;
+      lastEdited = u as Unit | "usd";
+      if (el.value.trim() === "") { lastWei = null; if (msg) msg.textContent = ""; fill(u); return; }
+      const w = u === "usd" ? (ethUsd ? usdToWei(el.value, ethUsd) : null) : toWei(el.value, u as Unit);
+      if (w === null) {
+        if (msg) msg.textContent = u === "usd" && !ethUsd ? "Dollar conversion needs the live ETH price, which is unavailable right now."
+          : u === "wei" ? "Wei is the smallest unit, so it must be a whole number." : "That doesn't look like a positive number (or it's smaller than 1 wei).";
+        return;
+      }
+      if (msg) msg.textContent = "";
+      lastWei = w;
+      fill(u);
+    });
+  }
+  fill("eth");
+
+  // Fee calculator
+  const act = document.getElementById("fee-action") as HTMLSelectElement;
+  const gas = document.getElementById("fee-gas") as HTMLInputElement;
+  const liveStr = (g: number) => g.toFixed(9).replace(/\.?0+$/, "") || "0";
+  const gwei = document.getElementById("fee-gwei") as HTMLInputElement;
+  const outEth = document.getElementById("fee-eth")!, outUsd = document.getElementById("fee-usd")!;
+  let liveGwei: number | null = null, userSetGwei = false;
+
+  function fee() {
+    const w = feeWei(Number(gas.value.replace(/[,\s]/g, "")), gwei.value);
+    if (w === null) { outEth.textContent = "—"; outUsd.textContent = "—"; return; }
+    outEth.textContent = fromWei(w, "eth").replace(/^(\d+\.\d{0,8}).*$/, "$1") || "0";
+    outUsd.textContent = ethUsd ? fmtUsd(weiToUsd(w, ethUsd)) : "—";
+  }
+  act.addEventListener("change", () => { if (act.value !== "custom") gas.value = act.value; else gas.focus(); fee(); });
+  gas.addEventListener("input", () => { act.value = [...act.options].some((o) => o.value === gas.value) ? gas.value : "custom"; fee(); });
+  gwei.addEventListener("input", () => { userSetGwei = true; fee(); });
+  document.getElementById("fee-live")?.addEventListener("click", () => {
+    userSetGwei = false;
+    if (liveGwei !== null) { gwei.value = liveStr(liveGwei); fee(); }
+  });
+
+  onUpdate((s) => {
+    const p = priceOk(s), c = chainOk(s);
+    if (p && p.usd !== ethUsd) {
+      ethUsd = p.usd;
+      if (lastEdited !== "usd") fill(lastEdited);
+    }
+    if (c) {
+      liveGwei = c.baseFeeGwei + c.priorityGwei.standard;
+      if (!userSetGwei) gwei.value = liveStr(liveGwei);
+    }
+    fee();
+  });
+  fee();
+</script>

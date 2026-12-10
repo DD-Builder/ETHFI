@@ -17,6 +17,7 @@ const pages = [
   { slug: "weather", eyebrow: "WEEKLY · NETWORK WEATHER", title: "The week on Ethereum, <b>in one look.</b>" },
   { slug: "yields", eyebrow: "STAKING · RANGE", title: "Staking yields, <b>with the risks.</b>" },
   { slug: "wallets", eyebrow: "HARDWARE WALLETS", title: "Ledger vs Trezor, <b>honestly compared.</b>" },
+  { slug: "convert", eyebrow: "TOOLS · CONVERTER", title: "ETH, gwei, wei, <b>dollars.</b>" },
   { slug: "glossary", eyebrow: "GLOSSARY", title: "Ethereum's words, <b>plainly.</b>" },
 ];
 for (const f of readdirSync(join(root, "src/content/guides"))) {

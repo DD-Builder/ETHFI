@@ -301,3 +301,14 @@ table.data .num { font: 400 14px var(--f-mono); white-space: nowrap; }
 .glx-item:target dt { color: var(--minttx); }
 .foot-links { display: flex; flex-wrap: wrap; gap: 4px 0; }
 .foot-links a + a::before { content: "·"; margin: 0 8px; color: var(--soft); display: inline-block; }
+
+/* converter */
+.cvgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 16px; }
+.cvgrid label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--soft); min-width: 0; }
+.cvgrid input, .cvgrid select { width: 100%; min-width: 0; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--hair); background: var(--glass); color: var(--ink); font: 400 16px var(--f-mono); }
+.cvgrid input:focus-visible, .cvgrid select:focus-visible { outline: 2px solid var(--mint); outline-offset: 1px; }
+.cvmsg { min-height: 1.4em; margin-top: 10px; font-size: 13px; color: var(--ambertx); }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+.cvgrid .wide { grid-column: 1 / -1; }
+#cv { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 700px) { #cv { grid-template-columns: 1fr; } }

@@ -9,7 +9,7 @@ const jsonLd = {
   hasDefinedTerm: GLOSSARY.map((t) => ({ "@type": "DefinedTerm", name: t.term, description: t.short, url: `https://ethfi.xyz/glossary#${t.slug}` })),
 };
 ---
-<Base jsonLd={[jsonLd]} title="Ethereum glossary, in plain English" description={`${GLOSSARY.length} Ethereum and crypto terms explained in plain English: gas, gwei, staking, restaking, recovery phrases, layer 2s, slashing and more.`}>
+<Base image="/og/glossary.png" jsonLd={[jsonLd]} title="Ethereum glossary, in plain English" description={`${GLOSSARY.length} Ethereum and crypto terms explained in plain English: gas, gwei, staking, restaking, recovery phrases, layer 2s, slashing and more.`}>
     <div class="page-head narrow">
     <span class="lbl eyebrow">Glossary</span>
     <h1>The words, <b>plainly.</b></h1>

@@ -1,9 +1,10 @@
+import { readdirSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 import { createRequire } from "node:module";
 const { mockApi } = createRequire(import.meta.url)("./mockapi.cjs") as { mockApi: (p: Page, o?: object) => Promise<void> };
 
 const PAGES = ["/", "/gas", "/yields", "/wallets", "/guides", "/guides/start-here", "/guides/crypto-taxes-us",
-  "/about", "/how-we-earn", "/disclaimer", "/privacy", "/domain", "/widget", "/atis", "/embed/gas", "/weather", "/glossary"];
+  "/about", "/how-we-earn", "/disclaimer", "/privacy", "/domain", "/widget", "/atis", "/embed/gas", "/weather", "/glossary", "/convert"];
 
 test("security headers and footer trust lines", async ({ page }) => {
   const res = await page.goto("/");
@@ -126,7 +127,8 @@ test("about has exact EEA phrase", async ({ page }) => {
 
 test("guides list in order with review dates", async ({ page }) => {
   await page.goto("/guides");
-  await expect(page.locator(".guide-cards li")).toHaveCount(7);
+  const n = readdirSync("src/content/guides").filter((f) => f.endsWith(".md")).length;
+  await expect(page.locator(".guide-cards li")).toHaveCount(n);
   await expect(page.locator(".guide-cards li").first()).toContainText("Start here");
   await page.goto("/guides/hardware-wallet");
   await expect(page.locator(".meta")).toContainText("Last reviewed");
@@ -171,4 +173,21 @@ test("glossary renders terms and feeds are valid XML", async ({ page, request })
   const feed = await request.get("/feed/guides.xml");
   expect(feed.status()).toBe(200);
   expect(await feed.text()).toContain("<rss");
+});
+
+test("converter is exact and the fee calculator uses gas × price", async ({ page }) => {
+  await mockApi(page, { gwei: 1 });
+  await page.goto("/convert");
+  await page.fill('input[data-unit="eth"]', "0.000000000000000001");
+  await expect(page.locator('input[data-unit="wei"]')).toHaveValue("1");
+  await page.fill('input[data-unit="gwei"]', "2.5");
+  await expect(page.locator('input[data-unit="eth"]')).toHaveValue("0.0000000025");
+  await page.fill('input[data-unit="wei"]', "1.5");
+  await expect(page.locator("#cv-msg")).toContainText("whole number");
+  await page.fill("#fee-gwei", "10");
+  await page.selectOption("#fee-action", "21000");
+  await expect(page.locator("#fee-eth")).toHaveText("0.00021");
+  await expect(page.locator("#fee-usd")).toHaveText(/\$0\.6[67]/); // 0.00021 × 3185.4
+  await page.click("#fee-live");
+  await expect(page.locator("#fee-gwei")).toHaveValue("1.05"); // base 1 + standard tip 0.05
 });
