@@ -21,7 +21,7 @@
     ["ro-block", "ro-gas", "ro-send"].forEach(flash);
     const t = new Date(c.timestamp * 1000).toISOString().slice(11, 19);
     const row = document.createElement("div");
-    row.innerHTML = `<span>${t}Z</span><span><b>#${fmtInt(c.blockNumber)}</b></span><span>${Math.round(c.gasUsedRatio * 100)}% full · ${fmtGwei(c.baseFeeGwei)} gwei · ${c.txCount} tx</span>`;
+    row.innerHTML = `<span>${t}Z</span><span><b>#${fmtInt(c.blockNumber)}</b></span><span title="${c.txCount} transactions">${Math.round(c.gasUsedRatio * 100)}% full · ${fmtGwei(c.baseFeeGwei)} gwei</span>`;
     if (feed.firstElementChild?.textContent === "Data unavailable") feed.innerHTML = "";
     feed.prepend(row);
     feed.querySelector(".sk:last-child")?.remove();
