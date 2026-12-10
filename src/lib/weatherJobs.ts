@@ -30,6 +30,11 @@ export const GUIDE_ROTATION = [
   { href: "/guides/staking-and-restaking", title: "Staking and restaking, explained" },
   { href: "/guides/choosing-an-exchange", title: "How to choose a crypto exchange" },
   { href: "/guides/crypto-taxes-us", title: "Crypto taxes in the US: the basics" },
+  { href: "/guides/gas-fees-explained", title: "Ethereum gas fees, explained" },
+  { href: "/guides/layer-2s-explained", title: "Layer 2 networks, explained" },
+  { href: "/guides/token-approvals", title: "Token approvals: what you sign, and how to revoke them" },
+  { href: "/guides/first-transaction", title: "Sending ETH safely: your first transaction" },
+  { href: "/guides/eth-etfs-vs-holding", title: "Spot ETH ETFs vs holding ETH yourself" },
 ];
 
 export function guideFor(weekId: string, now: Date) {

@@ -7,10 +7,19 @@ interface Env {
 
 const STATUS = { "invalid-email": 400, "not-configured": 503, upstream: 502 } as const;
 
+/** No Origin header (non-browser clients) is allowed; "null" or another site's origin is not. */
+function sameOrigin(origin: string | null, url: string): boolean {
+  if (origin === null) return true;
+  try {
+    return new URL(origin).host === new URL(url).host;
+  } catch {
+    return false;
+  }
+}
+
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   // Same-origin form posts only.
-  const origin = request.headers.get("origin");
-  if (origin && new URL(origin).host !== new URL(request.url).host) {
+  if (!sameOrigin(request.headers.get("origin"), request.url)) {
     return json({ ok: false, reason: "forbidden" }, "no-store", 403);
   }
   let email: unknown, honeypot: unknown;

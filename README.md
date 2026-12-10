@@ -44,6 +44,7 @@ The site names only the operating company. Keep every account and public record 
 2. In Buttondown settings, **turn on double opt-in** (confirmation email). The privacy page promises this.
 3. Copy the API key into the `BUTTONDOWN_API_KEY` secret and redeploy.
 4. Until the key is set, the signup forms show "Email updates open soon". Nothing breaks.
+5. **Rate-limit the signup form** so nobody can script it to send confirmation emails to strangers: Cloudflare → ethfi.xyz → Security → WAF → Rate limiting rules → create rule. Match *URI Path equals `/api/subscribe`* and *Request Method equals `POST`*; limit **5 requests per 10 seconds per IP** (the free plan allows one rule and a 10-second period); action *Block* for 10 seconds.
 
 ### 4b. Weekly "network weather" Worker (`workers/weather/`)
 A small scheduled Worker records gas and load every 15 minutes, writes a weekly report every Monday at 13:07 UTC, and can email it and post it to Bluesky. Every outbound channel starts **off**.
@@ -76,11 +77,15 @@ Apply in this order. Tax season peaks January–April, so do the tax partners fi
 When a programme gives you a tracking link, paste it into `affiliateUrl` for that company in **`src/data/affiliates.ts`**, commit, and push. Until then, links go to the company's plain website and earn nothing. Keep the `terms` line honest if a programme pays differently.
 
 ### 7. Read before launch
-The seven guides in `src/content/guides/` were written carefully, but from memory and without web access. Please read them, and check these points in particular:
+The twelve guides in `src/content/guides/` were written carefully, but from memory and without web access. Please read them, and check these points in particular:
 - **Taxes:** Form 1099-DA timing (gross proceeds for 2025 transactions; basis for covered assets from 2026), the 2025 repeal of the DeFi broker rule, per-wallet cost basis from 2025 (Rev. Proc. 2024-28), staking income (Rev. Rul. 2023-14). Check against irs.gov/filing/digital-assets.
 - **Wallets:** model names and the price bands on `/wallets`.
 - **Scams guide:** the current name of Etherscan's token-approval tool.
 - **Exchanges:** that the US licensing wording still matches the current rules.
+- **Gas fees:** the 12.5%-per-block base fee change and the "quieter on weekends" pattern (worded as a tendency).
+- **Layer 2s:** how long blob data is kept (written as "roughly a few weeks", about 18 days), ZK withdrawal times, and the L2BEAT "Stages" summary.
+- **Token approvals:** Etherscan's tool name ("Token Approval Checker") and the note that unused Permit2 signatures may not show in approval lists.
+- **ETFs vs holding:** the wash sale paragraph (the most important to check), the Form 1099 / 1099-DA wording, and the fee-waiver line. Staking inside ETFs is deliberately left as "check the prospectus".
 
 Update the `reviewed:` date in a guide's frontmatter whenever you re-check it.
 
@@ -111,7 +116,7 @@ Put local secrets in `.dev.vars` (git-ignored), e.g. `BUTTONDOWN_API_KEY=...`.
 |---|---|
 | `src/pages/` | Pages: home, gas, yields, wallets, guides, trust pages, widget, embed |
 | `src/components/` | Hero globe, readouts, checklist, conditions, staking range, signup, partner links |
-| `src/content/guides/` | The seven guides (Markdown) |
+| `src/content/guides/` | The guides (Markdown) |
 | `src/data/affiliates.ts` | **Every partner and link, in one place** |
 | `src/data/checklist.ts` | Pre-flight checklist steps |
 | `src/lib/` | Tested logic: data fetching, gas maths, verdicts, formatting, rendering |

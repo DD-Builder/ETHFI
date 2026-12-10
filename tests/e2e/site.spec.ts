@@ -191,3 +191,10 @@ test("converter is exact and the fee calculator uses gas × price", async ({ pag
   await page.click("#fee-live");
   await expect(page.locator("#fee-gwei")).toHaveValue("1.05"); // base 1 + standard tip 0.05
 });
+
+test("subscribe API rejects cross-site and null origins without crashing", async ({ request }) => {
+  for (const origin of ["null", "https://evil.example", "not a url"]) {
+    const r = await request.post("/api/subscribe", { data: { email: "a@b.co" }, headers: { origin } });
+    expect(r.status()).toBe(403);
+  }
+});

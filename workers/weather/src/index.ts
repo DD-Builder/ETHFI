@@ -11,6 +11,13 @@ interface Env extends WeatherEnv {
   ADMIN_TOKEN?: string;
 }
 
+/** Constant-time comparison (hash both sides so lengths match). */
+async function tokenMatches(given: string, expected: string): Promise<boolean> {
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([given, expected].map((s) => crypto.subtle.digest("SHA-256", enc.encode(s))));
+  return (crypto.subtle as any).timingSafeEqual(a, b);
+}
+
 const f: typeof fetch = (i, init) => fetch(i, init);
 
 export default {
@@ -23,7 +30,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     const auth = req.headers.get("authorization") ?? "";
-    if (!env.ADMIN_TOKEN || auth !== `Bearer ${env.ADMIN_TOKEN}`) return new Response("Not found", { status: 404 });
+    if (!env.ADMIN_TOKEN || !(await tokenMatches(auth, `Bearer ${env.ADMIN_TOKEN}`))) return new Response("Not found", { status: 404 });
     if (url.pathname === "/preview") {
       const r = await buildWeekly(env, f);
       if (!r) return new Response("Not enough samples yet. Reports need about a day of data from last week.\n", { status: 200 });
