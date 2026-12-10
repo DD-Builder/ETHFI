@@ -73,7 +73,7 @@ import { CONVERT_FAQ, faqJsonLd } from "../data/faqs";
       const u = el.dataset.unit!;
       if (u === except) continue;
       if (lastWei === null) { el.value = ""; continue; }
-      if (u === "usd") el.value = ethUsd ? weiToUsd(lastWei, ethUsd).toFixed(2) : "";
+      if (u === "usd") el.value = ethUsd ? weiToUsd(lastWei, ethUsd).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
       else el.value = group(fromWei(lastWei, u as Unit));
     }
   }
@@ -83,7 +83,7 @@ import { CONVERT_FAQ, faqJsonLd } from "../data/faqs";
       const u = el.dataset.unit!;
       lastEdited = u as Unit | "usd";
       if (el.value.trim() === "") { lastWei = null; if (msg) msg.textContent = ""; fill(u); return; }
-      const w = u === "usd" ? (ethUsd ? usdToWei(el.value, ethUsd) : null) : toWei(el.value, u as Unit);
+      const w = u === "usd" ? (ethUsd ? usdToWei(el.value.replace(/[$,\s]/g, ""), ethUsd) : null) : toWei(el.value, u as Unit);
       if (w === null) {
         if (msg) msg.textContent = u === "usd" && !ethUsd ? "Dollar conversion needs the live ETH price, which is unavailable right now."
           : u === "wei" ? "Wei is the smallest unit, so it must be a whole number." : "That doesn't look like a positive number (or it's smaller than 1 wei).";
@@ -108,7 +108,9 @@ import { CONVERT_FAQ, faqJsonLd } from "../data/faqs";
   function fee() {
     const w = feeWei(Number(gas.value.replace(/[,\s]/g, "")), gwei.value);
     if (w === null) { outEth.textContent = "—"; outUsd.textContent = "—"; return; }
-    outEth.textContent = fromWei(w, "eth").replace(/^(\d+\.\d{0,8}).*$/, "$1") || "0";
+    const full = fromWei(w, "eth"), n = Number(full);
+    outEth.textContent = n >= 1e-6 ? String(Number(n.toPrecision(3))) : full.replace(/^(\d+\.\d{0,12}).*$/, "$1");
+    outEth.title = `${full} ETH exactly`;
     outUsd.textContent = ethUsd ? fmtUsd(weiToUsd(w, ethUsd)) : "—";
   }
   act.addEventListener("change", () => { if (act.value !== "custom") gas.value = groupGas(act.value); else gas.focus(); fee(); });

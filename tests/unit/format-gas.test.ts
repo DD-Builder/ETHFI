@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { fmtGwei, fmtUsd, timeAgo, zulu, natoLetter } from "../../src/lib/format";
+import { fmtGwei, fmtUsd, timeAgo, zulu, natoLetter, atisLetter } from "../../src/lib/format";
 import { costUsd, verdict, stakeIncome } from "../../src/lib/gas";
 import { createPoller } from "../../src/scripts/poll";
 
@@ -25,6 +25,10 @@ describe("format", () => {
     expect(zulu(new Date("2026-01-01T09:05:00Z"))).toBe("0905Z");
     expect(natoLetter(0)).toBe("ALFA");
     expect(natoLetter(27)).toBe("BRAVO");
+    // ATIS editions change on the hour, not every block
+    expect(atisLetter(3600 * 27)).toBe("BRAVO");
+    expect(atisLetter(3600 * 27 + 3599)).toBe("BRAVO");
+    expect(atisLetter(3600 * 28)).toBe("CHARLIE");
   });
 });
 

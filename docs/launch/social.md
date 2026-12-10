@@ -46,7 +46,7 @@ Check the channel's current rules or pinned cast before posting; some channels l
 > ethfi.xyz/gas answers first, then shows what a transfer, token send and swap cost in dollars at the current base fee. Updated every block.
 
 **Follow-up 2: ATIS**
-> The conditions strip borrows from airport ATIS broadcasts: a new edition letter each block, then base fee, load, ETH price and one word for conditions: CAVU, FAIR or MARGINAL.
+> The conditions strip borrows from airport ATIS broadcasts: an edition letter that changes hourly, then base fee, load, ETH price and one word for conditions: CAVU, FAIR or MARGINAL.
 >
 > ethfi.xyz
 

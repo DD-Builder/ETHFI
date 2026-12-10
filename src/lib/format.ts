@@ -43,3 +43,5 @@ export const NATO = [
 ];
 /** ATIS letter: advances one letter per block, like a re-issued broadcast. */
 export const natoLetter = (block: number) => NATO[((block % 26) + 26) % 26];
+/** ATIS edition letter: a new edition every hour on the hour (UTC), like a routine airport ATIS. */
+export const atisLetter = (unixSec: number) => natoLetter(Math.floor(unixSec / 3600));

@@ -1,7 +1,7 @@
 import type { Chain } from "./chain";
 import type { Price } from "./price";
 import type { Result } from "./types";
-import { fmtGwei, fmtInt, fmtUsd, natoLetter } from "./format";
+import { atisLetter, fmtGwei, fmtInt, fmtUsd } from "./format";
 import { costUsd, verdict } from "./gas";
 
 /** Text for every `data-live` key, from server data. Missing data → key omitted (placeholder stays). */
@@ -15,7 +15,7 @@ export function liveValues(chain: Result<Chain> | null, price: Result<Price> | n
       block: fmtInt(c.blockNumber),
       basefee: fmtGwei(c.baseFeeGwei),
       load: Math.round(c.gasUsedRatio * 100) + "%",
-      "atis-letter": natoLetter(c.blockNumber),
+      "atis-letter": atisLetter(c.timestamp),
       "atis-cond": v.atis,
       "verdict-plain": v.plain,
       "verdict-word": v.word,

@@ -18,10 +18,12 @@ import { GAS_FAQ, faqJsonLd } from "../data/faqs";
   <div class="card panel" style="margin-top:14px">
     <div class="spark-head"><span class="lbl" data-hist="label">Base fee · blocks since you arrived</span><span class="lbl" data-hist="range"></span></div>
     <div class="spark-box">
-      <svg class="spark" id="spark" viewBox="0 0 600 80" preserveAspectRatio="none" role="img" aria-label="Base fee over time"><path id="spark-p" pathLength="1" fill="none" stroke="var(--mint)" stroke-width="2" vector-effect="non-scaling-stroke" d="" /></svg>
+      <svg class="spark" id="spark" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="Base fee over time"><g id="spark-grid"></g><path id="spark-p" pathLength="1" fill="none" stroke="var(--mint)" stroke-width="2" vector-effect="non-scaling-stroke" d="" /></svg>
+      <div class="spark-ticks" id="spark-ticks" aria-hidden="true"></div>
       <span class="spark-now" id="spark-now" aria-hidden="true"></span>
       <span class="spark-wait" id="spark-wait">Drawing: one point per block, every ~12 seconds…</span>
     </div>
+    <div class="spark-x" aria-hidden="true"><span id="spark-from"></span><span>now</span></div>
     <p class="src">Readings every 15 minutes, then live with each new block while this page is open. Source: public Ethereum nodes · updated <span data-live="chain-ago">—</span></p>
   </div>
   <Conditions eyebrow="Conditions" />
@@ -46,8 +48,8 @@ import { GAS_FAQ, faqJsonLd } from "../data/faqs";
 <script>
   import { onUpdate, chainOk } from "../scripts/store";
   import { fmtGwei } from "../lib/format";
-  import { sparkPath } from "../lib/history";
-  let seed: number[] = [];
+  import { chart, agoLabel, fmtGweiShort, type Pt } from "../lib/history";
+  let seed: Pt[] = [];
   try { seed = JSON.parse(document.getElementById("spark")?.getAttribute("data-series") || "[]"); } catch { seed = []; }
   // Draw the stored line in once on load.
   if (seed.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.getElementById("spark-p")?.classList.add("draw");
@@ -58,19 +60,21 @@ import { GAS_FAQ, faqJsonLd } from "../data/faqs";
     set("t-slow", c.baseFeeGwei + c.priorityGwei.slow);
     set("t-std", c.baseFeeGwei + c.priorityGwei.standard);
     set("t-fast", c.baseFeeGwei + c.priorityGwei.fast);
-    // Stored history (from the server) plus every block seen since the page opened.
-    const live = s.history.map((b) => b.baseFeeGwei);
-    const h = [...seed, ...live];
-    if (h.length < 2) return;
+    // Stored 15-minute readings (from the server) plus every block seen since the page opened.
+    const pts: Pt[] = [...seed, ...s.history.map((b): Pt => [b.timestamp, b.baseFeeGwei])];
+    const g = chart(pts);
+    if (!g) return;
     document.getElementById("spark-wait")?.remove();
-    const p = document.getElementById("spark-p");
-    p?.setAttribute("d", sparkPath(h));
-    // A pulsing dot sits on the latest value.
+    document.getElementById("spark-p")?.setAttribute("d", g.d);
+    const grid = document.getElementById("spark-grid"), ticks = document.getElementById("spark-ticks");
+    if (grid) grid.innerHTML = g.ticks.map((t) => `<line x1="0" x2="600" y1="${(t.y * 1.6).toFixed(1)}" y2="${(t.y * 1.6).toFixed(1)}" stroke="var(--hair)" stroke-width="1" vector-effect="non-scaling-stroke" />`).join("");
+    if (ticks) ticks.innerHTML = g.ticks.map((t) => `<span style="top:${t.y.toFixed(1)}%">${fmtGweiShort(t.v)}</span>`).join("");
+    const from = document.getElementById("spark-from");
+    if (from) from.textContent = agoLabel(g.spanSec);
+    const range = document.querySelector<HTMLElement>('[data-hist="range"]');
+    if (range) range.textContent = `low ${fmtGweiShort(g.lo)} · high ${fmtGweiShort(g.hi)} gwei`;
+    if (seed.length < 3 && s.history.length > 1) { const lbl = document.querySelector<HTMLElement>('[data-hist="label"]'); if (lbl) lbl.textContent = "Base fee · blocks since you arrived"; }
     const now = document.getElementById("spark-now");
-    if (now) {
-      const lo = Math.min(...h), hi = Math.max(...h), span = hi - lo || Math.max(hi, 1) * 0.2, base = hi - lo ? lo : lo - span / 2;
-      now.style.top = `${((80 - 4 - ((h[h.length - 1] - base) / span) * 72) / 80) * 100}%`;
-      now.classList.add("on");
-    }
+    if (now) { now.style.left = `${g.last.x}%`; now.style.top = `${g.last.y}%`; now.classList.add("on"); }
   });
 </script>

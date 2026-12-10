@@ -4,7 +4,9 @@ import { appendSample, readSamples, listReports, type KV } from "../../src/lib/w
 import { linkFacet, parseEmailMode } from "../../src/lib/deliver";
 import { runSample, runWeekly, guideFor } from "../../src/lib/weatherJobs";
 import { fakeFetch, rpcOk } from "./helpers";
-import { sumPendingDeposits, getBeacon, queueDays } from "../../src/lib/beacon";
+import { sumPendingDeposits, getBeacon, queueDays, beaconTiming } from "../../src/lib/beacon";
+beaconTiming.gapMs = 0;
+beaconTiming.retryMs = 0;
 import { readBeacon } from "../../src/lib/weatherStore";
 import type { BeaconSample } from "../../src/lib/weather";
 

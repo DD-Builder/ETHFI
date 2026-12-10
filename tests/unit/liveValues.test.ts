@@ -9,7 +9,7 @@ describe("liveValues", () => {
   it("fills every key from good data", () => {
     const v = liveValues(chain, price);
     expect(v.block).toBe("27");
-    expect(v["atis-letter"]).toBe("BRAVO");
+    expect(v["atis-letter"]).toBe("ALFA"); // hour 0 of the epoch: the letter follows the hour, not the block
     expect(v["atis-cond"]).toBe("CAVU — GOOD TIME TO SEND");
     expect(v.ethusd).toBe("$3,000");
     expect(v.sendusd).toBe("$0.03");

@@ -14,7 +14,7 @@
 > I built ethfi.xyz to answer the questions newcomers actually ask, without a block explorer: is the network busy, what does it cost to send right now in dollars, and what do staking options really pay, with their risks.
 >
 > - A globe that ripples with every new block (bigger ripple = fuller block)
-> - An ATIS-style conditions line: edition letter per block, base fee, load, ETH price, and CAVU / FAIR / MARGINAL
+> - An ATIS-style conditions line: hourly edition letter, base fee, load, ETH price, and CAVU / FAIR / MARGINAL
 > - "Is now a good time to send?" with dollar costs for common actions
 > - Staking and restaking yields side by side, each with a one-sentence risk, plus an "if I stake N ETH" calculator
 > - A six-step pre-flight checklist and twelve short guides (recovery phrase, scams, hardware wallets, staking, US taxes, gas, layer 2s and more), plus a live staking queue and a plain-English explainer of stETH, rETH, weETH and the rest

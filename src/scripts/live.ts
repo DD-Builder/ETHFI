@@ -1,6 +1,6 @@
 import { createPoller } from "./poll";
 import { onUpdate, publish, chainOk, priceOk, state } from "./store";
-import { fmtGwei, fmtInt, fmtUsd, natoLetter, timeAgo, zulu } from "../lib/format";
+import { atisLetter, fmtGwei, fmtInt, fmtUsd, timeAgo, zulu } from "../lib/format";
 import { costUsd, verdict } from "../lib/gas";
 
 import { countTo, replay } from "./motion";
@@ -39,7 +39,7 @@ onUpdate((s) => {
     setAll("block", fmtInt(c.blockNumber));
     setAll("basefee", fmtGwei(c.baseFeeGwei));
     setAll("load", Math.round(c.gasUsedRatio * 100) + "%");
-    setAll("atis-letter", natoLetter(c.blockNumber));
+    setAll("atis-letter", atisLetter(c.timestamp));
     setAll("atis-cond", v.atis);
     setAll("verdict-plain", v.plain);
     setAll("verdict-word", v.word);

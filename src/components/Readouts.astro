@@ -5,7 +5,7 @@
   <div class="card ro" id="ro-gas"><span class="lbl">Gas</span><span class="v"><span data-live="basefee">—</span> <small>gwei</small></span><span class="s" data-live="verdict-short">—</span></div>
   <div class="card ro" id="ro-send"><span class="lbl">Send ETH costs</span><span class="v" data-live="sendusd">—</span><span class="s">right now</span></div>
   <div class="card ro" id="ro-eth"><span class="lbl">Ether</span><span class="v" data-live="ethusd">—</span><span class="s" data-live="eth-change">&nbsp;</span></div>
-  <div class="card feed m"><span class="lbl">Log · since you arrived</span><div id="feed" aria-live="off"></div></div>
+  <div class="card feed m"><span class="lbl">Log · since you arrived</span><div id="feed" aria-live="off"><div class="sk"><span></span><span></span><span></span></div><div class="sk"><span></span><span></span><span></span></div><div class="sk"><span></span><span></span><span></span></div><div class="sk"><span></span><span></span><span></span></div></div></div>
 </div>
 <p class="src">Sources: public Ethereum node · <span data-live="price-src">CoinGecko</span> · updated <span data-live="chain-ago">—</span></p>
 <script>
@@ -16,7 +16,7 @@
   onUpdate((s) => {
     const c = chainOk(s);
     if (!feed) return;
-    if (!c) { if (s.chain && !feed.children.length) feed.innerHTML = "<div>Data unavailable</div>"; return; }
+    if (!c) { if (s.chain && !feed.querySelector("div:not(.sk)")) feed.innerHTML = "<div>Data unavailable</div>"; return; }
     if (!s.newBlock) return;
     ["ro-block", "ro-gas", "ro-send"].forEach(flash);
     const t = new Date(c.timestamp * 1000).toISOString().slice(11, 19);
@@ -24,6 +24,7 @@
     row.innerHTML = `<span>${t}Z</span><span><b>#${fmtInt(c.blockNumber)}</b></span><span>${Math.round(c.gasUsedRatio * 100)}% full · ${fmtGwei(c.baseFeeGwei)} gwei · ${c.txCount} tx</span>`;
     if (feed.firstElementChild?.textContent === "Data unavailable") feed.innerHTML = "";
     feed.prepend(row);
+    feed.querySelector(".sk:last-child")?.remove();
     while (feed.children.length > 4) feed.lastElementChild?.remove();
   });
 </script>

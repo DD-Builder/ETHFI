@@ -54,13 +54,21 @@ async function text(fetchFn: Fetch, url: string): Promise<string> {
   }
 }
 
+/** Pauses between requests (tests set these to 0). Public nodes rate-limit bursts from cloud IPs. */
+export const beaconTiming = { gapMs: 400, retryMs: 3000 };
+const sleep = (ms: number) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
+
+/** Protocol constant since Pectra: MAX_PER_EPOCH_ACTIVATION_EXIT_CHURN_LIMIT = 256 ETH (in gwei). */
+export const ACTIVATION_CHURN_GWEI = 256_000_000_000;
+
 export async function readBeacon(fetchFn: Fetch, base: string): Promise<Beacon> {
-  const [fin, head, spec, deposits] = await Promise.all([
-    fetchJson(fetchFn, `${base}/eth/v1/beacon/states/head/finality_checkpoints`, { headers: HEADERS }) as Promise<any>,
-    fetchJson(fetchFn, `${base}/eth/v1/beacon/headers/head`, { headers: HEADERS }) as Promise<any>,
-    fetchJson(fetchFn, `${base}/eth/v1/config/spec`, { headers: HEADERS }) as Promise<any>,
-    text(fetchFn, `${base}/eth/v1/beacon/states/head/pending_deposits`),
-  ]);
+  // One request at a time: a burst of parallel requests gets HTTP 429 from public nodes.
+  const fin = (await fetchJson(fetchFn, `${base}/eth/v1/beacon/states/head/finality_checkpoints`, { headers: HEADERS })) as any;
+  await sleep(beaconTiming.gapMs);
+  const head = (await fetchJson(fetchFn, `${base}/eth/v1/beacon/headers/head`, { headers: HEADERS })) as any;
+  await sleep(beaconTiming.gapMs);
+  const deposits = await text(fetchFn, `${base}/eth/v1/beacon/states/head/pending_deposits`);
+  const spec = { data: { MAX_PER_EPOCH_ACTIVATION_EXIT_CHURN_LIMIT: String(ACTIVATION_CHURN_GWEI) } };
   const slot = int(head?.data?.header?.message?.slot);
   const epoch = Math.floor(slot / 32);
   const finalizedEpoch = int(fin?.data?.finalized?.epoch);
@@ -89,6 +97,7 @@ export async function getBeacon(fetchFn: Fetch): Promise<Result<Beacon>> {
         lastBeaconError = "";
         return b;
       } catch (e) {
+        if (attempt === 0) await sleep(beaconTiming.retryMs);
         errors.push(`${new URL(base).host}: ${e instanceof Error ? e.message : String(e)}`.slice(0, 160));
       }
     }
