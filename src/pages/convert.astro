@@ -1,8 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
 import { ACTIONS } from "../lib/gas";
+import Faq from "../components/Faq.astro";
+import { CONVERT_FAQ, faqJsonLd } from "../data/faqs";
 ---
 <Base title="ETH, gwei and wei converter · gas fee calculator" image="/og/convert.png" description="Convert between ETH, gwei, wei and US dollars exactly, and work out what a transaction costs from its gas and the gas price. Free, no sign-up." jsonLd={[
+  faqJsonLd(CONVERT_FAQ),
   { "@type": "WebApplication", name: "ETH, gwei and wei converter", url: "https://ethfi.xyz/convert", applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, publisher: { "@id": "https://ethfi.xyz/#org" } },
 ]}>
   <div class="page-head">
@@ -52,6 +55,7 @@ import { ACTIONS } from "../lib/gas";
       <p class="small">Calculations run in your browser; nothing you type is sent anywhere. Not financial advice.</p>
     </div>
   </section>
+  <Faq items={CONVERT_FAQ} />
 </Base>
 <script>
   import { onUpdate, chainOk, priceOk } from "../scripts/store";

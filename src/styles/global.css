@@ -313,3 +313,15 @@ table.data .num { font: 400 14px var(--f-mono); white-space: nowrap; }
 #cv { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 700px) { #cv { grid-template-columns: 1fr; } }
 .toc li a { display: inline-block; min-height: 24px; padding: 3px 0; }
+/* staking tokens explainer */
+.narrow-card { max-width: 900px; margin-top: 16px; margin-bottom: 8px; }
+.two.narrow-card { grid-template-columns: 1fr 1fr; }
+ul.short { margin-top: 12px; padding-left: 1.2em; display: grid; gap: 8px; font-size: 16px; }
+.toklist { display: grid; gap: 14px; }
+.tok header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.tok h3 { font: 500 22px var(--f-wide); font-stretch: 110%; }
+.tok dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 16px; margin-top: 12px; font-size: 15px; }
+.tok dt { color: var(--soft); font-size: 13px; padding-top: 2px; }
+@media (max-width: 700px) { .two.narrow-card { grid-template-columns: 1fr; } .tok dl { grid-template-columns: 1fr; } .tok dt { padding-top: 6px; } }
+.explainer section { padding-top: 56px; }
+.explainer .page-head p.meta { max-width: none; }

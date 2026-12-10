@@ -23,6 +23,7 @@ import Base from "../layouts/Base.astro";
   <section aria-labelledby="read-h">
     <div class="prose narrow">
       <h2 id="read-h">How to read this table</h2>
+      <p><strong>New to this?</strong> Tap any token name, or read <a href="/staking-tokens">stETH, rETH, weETH: what they actually are</a>, which covers each token and what restaking means.</p>
       <p><strong>Liquid staking</strong> tokens (stETH, rETH, cbETH…) represent ETH staked to help run Ethereum. They earn the network's staking reward, minus the provider's cut.</p>
       <p><strong>Restaking</strong> tokens (weETH, ezETH, rsETH…) take staked ETH and also use it to secure other services for extra rewards. That extra yield comes with extra ways to lose money.</p>
       <h3>The risks, in plain words</h3>
@@ -50,7 +51,7 @@ import Base from "../layouts/Base.astro";
     const sorted = [...rows].sort((x, y) => (x[key] - y[key]) * dir);
     body.innerHTML = sorted.map((y) => {
       const e = a * y.apy / 100, r = y.kind === "restaking";
-      return `<tr><td><b style="font-weight:500">${esc(y.symbol)}</b></td><td><a href="${esc(y.url)}" rel="noopener" target="_blank">${esc(y.name)}</a></td><td><span class="tag ${r ? "r" : "l"}">${r ? "Restaking" : "Liquid staking"}</span></td><td class="num">${y.apy.toFixed(2)}%</td><td class="num">${fmtUsd(y.tvlUsd)}</td><td class="num">${e.toFixed(4)} ETH${px ? `<br><span style="color:var(--soft)">≈ ${fmtUsd(e * px)}/yr</span>` : ""}</td><td style="font-size:14px;color:var(--ink2);min-width:260px">${esc(y.risk)}</td></tr>`;
+      return `<tr><td><a href="/staking-tokens#${esc(y.symbol.toLowerCase())}" title="What is ${esc(y.symbol)}?"><b style="font-weight:500">${esc(y.symbol)}</b></a></td><td><a href="${esc(y.url)}" rel="noopener" target="_blank">${esc(y.name)}</a></td><td><span class="tag ${r ? "r" : "l"}">${r ? "Restaking" : "Liquid staking"}</span></td><td class="num">${y.apy.toFixed(2)}%</td><td class="num">${fmtUsd(y.tvlUsd)}</td><td class="num">${e.toFixed(4)} ETH${px ? `<br><span style="color:var(--soft)">≈ ${fmtUsd(e * px)}/yr</span>` : ""}</td><td style="font-size:14px;color:var(--ink2);min-width:260px">${esc(y.risk)}</td></tr>`;
     }).join("");
     document.querySelectorAll<HTMLElement>("#ytable th[aria-sort]").forEach((th) => {
       const k = th.querySelector("button")?.dataset.sort;

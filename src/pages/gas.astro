@@ -1,8 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
 import Conditions from "../components/Conditions.astro";
+import Faq from "../components/Faq.astro";
+import { GAS_FAQ, faqJsonLd } from "../data/faqs";
 ---
-<Base image="/og/gas.png" title="Gas tracker — is now a good time to send?" description="Live Ethereum gas: the base fee right now, what sending ETH, tokens or swapping costs in dollars, and whether now is a good time to send.">
+<Base image="/og/gas.png" jsonLd={[faqJsonLd(GAS_FAQ), { "@type": "WebApplication", name: "Ethereum gas tracker", url: "https://ethfi.xyz/gas", applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, publisher: { "@id": "https://ethfi.xyz/#org" } }]} title="Gas tracker — is now a good time to send?" description="Live Ethereum gas: the base fee right now, what sending ETH, tokens or swapping costs in dollars, and whether now is a good time to send.">
   <div class="page-head">
     <span class="lbl eyebrow">Conditions</span>
     <h1>Gas, <b>right now.</b></h1>
@@ -28,6 +30,7 @@ import Conditions from "../components/Conditions.astro";
       <p>Layer-2 networks (Base, Arbitrum, Optimism and others) cost a fraction of these fees for everyday use. Read <a href="/guides/start-here">Start here</a> for the basics, or work out any fee with the <a href="/convert">fee calculator</a>.</p>
     </div>
   </section>
+  <Faq items={GAS_FAQ} />
 </Base>
 <script>
   import { onUpdate, chainOk } from "../scripts/store";

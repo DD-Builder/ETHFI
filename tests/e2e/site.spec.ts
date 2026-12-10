@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 const { mockApi } = createRequire(import.meta.url)("./mockapi.cjs") as { mockApi: (p: Page, o?: object) => Promise<void> };
 
 const PAGES = ["/", "/gas", "/yields", "/wallets", "/guides", "/guides/start-here", "/guides/crypto-taxes-us",
-  "/about", "/how-we-earn", "/disclaimer", "/privacy", "/domain", "/widget", "/atis", "/embed/gas", "/weather", "/glossary", "/convert"];
+  "/about", "/how-we-earn", "/disclaimer", "/privacy", "/domain", "/widget", "/atis", "/embed/gas", "/weather", "/glossary", "/convert", "/staking-tokens"];
 
 test("security headers and footer trust lines", async ({ page }) => {
   const res = await page.goto("/");
@@ -197,4 +197,28 @@ test("subscribe API rejects cross-site and null origins without crashing", async
     const r = await request.post("/api/subscribe", { data: { email: "a@b.co" }, headers: { origin } });
     expect(r.status()).toBe(403);
   }
+});
+
+test("SEO basics: canonical without .html, valid JSON-LD, FAQ on key pages, llms.txt", async ({ page, request }) => {
+  for (const [path, faq] of [["/gas", true], ["/convert", true], ["/staking-tokens", true], ["/yields", false]] as const) {
+    await page.goto(path);
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+    expect(canonical).toBe(`https://ethfi.xyz${path}`);
+    const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) || "{}");
+    const types = ld["@graph"].map((n: any) => n["@type"]);
+    expect(types.includes("FAQPage")).toBe(faq);
+    if (faq) {
+      const q = ld["@graph"].find((n: any) => n["@type"] === "FAQPage").mainEntity[0].name;
+      await expect(page.getByRole("heading", { name: q })).toBeVisible(); // FAQ content must be visible too
+    }
+  }
+  const llms = await request.get("/llms.txt");
+  expect(await llms.text()).toContain("/staking-tokens");
+});
+
+test("staking explainer covers every token in the yields table", async ({ page }) => {
+  await page.goto("/staking-tokens");
+  for (const sym of ["steth", "reth", "cbeth", "weeth", "ezeth", "rseth"]) await expect(page.locator(`#${sym}`)).toBeVisible();
+  await expect(page.locator("#cbeth")).toContainText("own Coinbase shares");
+  await expect(page.locator("#weeth")).toContainText("not affiliated with ether.fi");
 });

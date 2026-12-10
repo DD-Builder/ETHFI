@@ -288,7 +288,7 @@ export const GLOSSARY: Term[] = [
     body:
       "Gas prices are tiny fractions of ETH, so they are written in gwei to keep the numbers readable. 1 ETH equals 1,000,000,000 gwei.\n\n" +
       "For example, a simple transfer of 21,000 gas at 10 gwei costs 210,000 gwei, or 0.00021 ETH.",
-    links: [{ href: "/gas", label: "Live gas" }],
+    links: [{ href: "/convert", label: "ETH, gwei and wei converter" }, { href: "/gas", label: "Live gas" }],
   },
   {
     slug: "hardware-wallet",
@@ -353,7 +353,7 @@ export const GLOSSARY: Term[] = [
       "Staking normally ties up ETH. A liquid staking token lets you keep earning staking rewards while still holding something transferable.\n\n" +
       "Some tokens grow in number as rewards arrive. Others stay the same in number but become worth more ETH each over time.\n\n" +
       "You take on the provider's risk, the smart contract risk, and the chance the token trades below the ETH it represents.",
-    links: [
+    links: [{ href: "/staking-tokens", label: "Staking tokens, explained" }, 
       { href: "/guides/staking-and-restaking", label: "Staking and restaking" },
       { href: "/yields", label: "Yields" },
     ],
@@ -478,7 +478,7 @@ export const GLOSSARY: Term[] = [
       "Restaking lets other systems borrow the security of staked ETH. In return, they pay rewards to restakers.\n\n" +
       "Restaked ETH can be penalized under the rules of those additional services, on top of Ethereum's own rules. You also take on the risk of the restaking contracts.\n\n" +
       "Higher potential returns reflect those added risks. Withdrawal can take longer than with ordinary staking.",
-    links: [
+    links: [{ href: "/staking-tokens", label: "Staking tokens, explained" }, 
       { href: "/guides/staking-and-restaking", label: "Staking and restaking" },
       { href: "/yields", label: "Yields" },
     ],
@@ -621,7 +621,7 @@ export const GLOSSARY: Term[] = [
     body:
       "Software tracks ETH amounts in wei, as whole numbers, to avoid rounding errors. Wallets convert them to ETH for display.\n\n" +
       "One gwei is one billion wei.",
-    links: [{ href: "/gas", label: "Live gas" }],
+    links: [{ href: "/convert", label: "ETH, gwei and wei converter" }, { href: "/gas", label: "Live gas" }],
   },
   {
     slug: "withdrawal-queue",

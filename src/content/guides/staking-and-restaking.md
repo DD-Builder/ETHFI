@@ -11,6 +11,8 @@ Staking is how Ethereum stays secure. People lock up ETH, run (or pay someone to
 
 This guide covers both, the main ways to take part, and how to read a yield number. It is general education, not financial advice. For current rates, see [the live yields page](/yields).
 
+For a quick token-by-token comparison (stETH, rETH, cbETH, weETH and others), see [staking tokens, explained](/staking-tokens).
+
 ## What staking actually is
 
 Since 2022, Ethereum has used a system called proof of stake. Instead of miners burning electricity, the network relies on **validators**: computers that propose new blocks and vote on whether other blocks are valid.

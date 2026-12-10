@@ -48,6 +48,10 @@ jobs:
       - name: Deploy site (Cloudflare Pages, production)
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npx wrangler pages deploy dist --project-name ethfi --branch main --commit-hash "$GITHUB_SHA"
+      - name: Tell search engines (IndexNow)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        continue-on-error: true
+        run: sleep 20 && node scripts/indexnow.mjs dist/sitemap.xml
       - name: Deploy weather Worker
         if: env.CLOUDFLARE_API_TOKEN != ''
         working-directory: workers/weather

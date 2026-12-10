@@ -1,0 +1,116 @@
+---
+import Base from "../layouts/Base.astro";
+import { STAKING_TOKENS, STAKING_FAQ, PAY_STYLE } from "../data/stakingTokens";
+import { faqJsonLd } from "../data/faqs";
+
+const liquid = STAKING_TOKENS.filter((t) => t.kind === "liquid-staking");
+const restaking = STAKING_TOKENS.filter((t) => t.kind === "restaking");
+const reviewed = "December 10, 2026";
+---
+<Base image="/og/staking-tokens.png" title="stETH vs rETH vs weETH: staking tokens explained" description="What liquid staking and restaking tokens are, in plain English: stETH, rETH, cbETH, weETH, ezETH and more, how each one pays you, and how restaking adds risk." jsonLd={[
+  faqJsonLd(STAKING_FAQ),
+  { "@type": "Article", headline: "stETH vs rETH vs weETH: staking tokens explained", description: "Liquid staking and restaking tokens in plain English.", url: "https://ethfi.xyz/staking-tokens", image: "https://ethfi.xyz/og/staking-tokens.png", dateModified: "2026-12-10", author: { "@id": "https://ethfi.xyz/#org" }, publisher: { "@id": "https://ethfi.xyz/#org" } },
+]}>
+  <div class="explainer">
+  <div class="page-head narrow">
+    <span class="lbl eyebrow">Explainer · Staking</span>
+    <h1>stETH, rETH, weETH: <b>what they actually are.</b></h1>
+    <p>When you stake ETH through a provider, you get a token back that stands for your staked ETH plus its rewards. Liquid staking tokens earn Ethereum's normal staking reward. Restaking tokens try to earn more by putting the same ETH to work twice, and carry more risk for it.</p>
+    <p class="meta" style="margin-top:18px">Last reviewed {reviewed} · Not financial advice</p>
+  </div>
+
+  <section aria-labelledby="short-h">
+    <div class="card panel narrow-card">
+      <h2 id="short-h" class="lbl">The short version</h2>
+      <ul class="short">
+        <li><strong>Staking</strong> locks ETH to help run Ethereum. In return the network pays a reward, a few percent a year that changes over time.</li>
+        <li><strong>A liquid staking token</strong> (stETH, rETH, cbETH…) is your receipt. You can sell it or use it in apps while the ETH stays staked.</li>
+        <li><strong>A restaking token</strong> (weETH, ezETH, rsETH…) is staked ETH that is <em>also</em> used to secure other services, for extra rewards and extra ways to lose money.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="vs-h">
+    <div class="prose narrow">
+      <h2 id="vs-h">Liquid staking vs restaking, side by side</h2>
+    </div>
+    <div class="card tablebox narrow-card">
+      <table class="data">
+        <thead><tr><th scope="col"></th><th scope="col">Liquid staking</th><th scope="col">Liquid restaking</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">What your ETH does</th><td>Helps run Ethereum (validates blocks)</td><td>Helps run Ethereum <em>and</em> secures other services</td></tr>
+          <tr><th scope="row">Where rewards come from</th><td>Ethereum's staking reward</td><td>Staking reward plus fees from those services, often plus "points"</td></tr>
+          <tr><th scope="row">Ways to lose money</th><td>Code bugs, slashing, the token trading below ETH</td><td>All of those, plus slashing by the extra services and more layers of code</td></tr>
+          <tr><th scope="row">Examples</th><td>{liquid.map((t) => t.symbol).join(", ")}</td><td>{restaking.map((t) => t.symbol).join(", ")}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="restake-h">
+    <div class="prose narrow">
+      <h2 id="restake-h">What is restaking, really?</h2>
+      <p>When you stake ETH, it acts as a security deposit: validators who cheat or break the rules lose part of it. That deposit is what makes Ethereum trustworthy.</p>
+      <p>Restaking lets other services borrow that same security deposit. A data network, a bridge or an oracle can say: "if the validators securing us cheat, they lose part of their stake too." In exchange, those services pay extra rewards. Restaking protocols such as EigenLayer and Symbiotic connect the two sides, and liquid restaking providers like ether.fi, Renzo and Kelp do it for you and hand you a token.</p>
+      <p>Think of it as one deposit backing several promises. If every promise is kept, you earn more. If any of them goes wrong, the same deposit pays for it. That's why restaking yields are higher, and why "higher yield" here means "more ways to lose".</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="pay-h">
+    <div class="prose narrow"><h2 id="pay-h">Two ways a token pays you</h2></div>
+    <div class="two narrow-card">
+      <div class="card panel"><span class="lbl">Rebasing</span><p style="margin-top:8px">{PAY_STYLE.rebasing}</p><p class="small" style="margin-top:8px">Examples: stETH, eETH.</p></div>
+      <div class="card panel"><span class="lbl">Value-accruing</span><p style="margin-top:8px">{PAY_STYLE.value}</p><p class="small" style="margin-top:8px">Examples: rETH, wstETH, cbETH, weETH.</p></div>
+    </div>
+    <div class="prose narrow"><p>Neither is better; they're two ways of delivering the same reward. Value-accruing tokens tend to work better in apps and are simpler for tax records. That's why "wrapped" versions like wstETH and weETH exist.</p></div>
+  </section>
+
+  <section aria-labelledby="each-h">
+    <div class="prose narrow"><h2 id="each-h">Token by token</h2></div>
+    <div class="toklist narrow-card">
+      {STAKING_TOKENS.map((t) => (
+        <article class="card panel tok" id={t.symbol.toLowerCase()}>
+          <header>
+            <h3>{t.symbol} <span class="small">· {t.name}</span></h3>
+            <span class={`tag ${t.kind === "restaking" ? "r" : "l"}`}>{t.kind === "restaking" ? "Restaking" : "Liquid staking"}</span>
+          </header>
+          <p><strong>{t.what}</strong></p>
+          <dl>
+            <dt>How it works</dt><dd>{t.how}</dd>
+            <dt>How it pays</dt><dd>{t.pays === "rebasing" ? "Rebasing: your balance grows." : "Value-accruing: each token becomes worth more ETH."}</dd>
+            <dt>What's different</dt><dd>{t.different}</dd>
+            {t.sibling && (<><dt>Don't confuse with</dt><dd>{t.sibling}</dd></>)}
+          </dl>
+          {t.interest && <p class="note" style="margin-top:10px">Disclosure: {t.interest} cbETH is listed by the same data as every other token.</p>}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="wr-h">
+    <div class="prose narrow"><h2 id="wr-h">weETH vs rETH: an example</h2></div>
+    <div class="card tablebox narrow-card">
+      <table class="data">
+        <thead><tr><th scope="col"></th><th scope="col">rETH (Rocket Pool)</th><th scope="col">weETH (ether.fi)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Type</th><td>Liquid staking</td><td>Liquid restaking</td></tr>
+          <tr><th scope="row">Your ETH secures</th><td>Ethereum only</td><td>Ethereum plus other services</td></tr>
+          <tr><th scope="row">Rewards</th><td>Staking reward, minus fees</td><td>Staking reward plus restaking rewards, minus fees (sometimes points)</td></tr>
+          <tr><th scope="row">How it pays</th><td>Value grows against ETH</td><td>Value grows against ETH</td></tr>
+          <tr><th scope="row">Extra risk</th><td>Fewer layers</td><td>Restaking slashing and more contracts</td></tr>
+          <tr><th scope="row">Who runs validators</th><td>Many independent operators with their own bond</td><td>Operators chosen by ether.fi</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose narrow"><p>Live rates for both are on <a href="/yields">the yields page</a>. If the restaking rate is only a little higher than plain staking, ask whether that small extra is worth the extra ways to lose.</p></div>
+  </section>
+
+  <section aria-labelledby="faq-h">
+    <div class="prose narrow">
+      <h2 id="faq-h">Questions people ask</h2>
+      {STAKING_FAQ.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+      <p>Go deeper with <a href="/guides/staking-and-restaking">Staking and restaking, explained</a>, or look up any term in <a href="/glossary">the glossary</a>. This page is general education, not financial advice. Providers change how their products work, so check their own documentation before you deposit.</p>
+    </div>
+  </section>
+  </div>
+</Base>
