@@ -12,7 +12,7 @@ crons = ["*/15 * * * *", "7 13 * * 1"]
 # The Pages project must bind the SAME namespace as WEATHER.
 [[kv_namespaces]]
 binding = "WEATHER"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "e89de42787934f219586f135d625a51b"
 
 [vars]
 SITE_URL = "https://ethfi.xyz"

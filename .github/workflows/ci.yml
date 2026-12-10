@@ -2,6 +2,7 @@ name: ci
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -19,3 +20,35 @@ jobs:
       - run: npx vitest run
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --trace off
+
+  # Deploys ethfi.xyz only after every test passes, and only from the site's branches.
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/lucid-clarke-rsxudx')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: deploy-production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: cad5c6d1de428279fd314127dacb412c
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Skip until the Cloudflare token secret is added
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::notice::CLOUDFLARE_API_TOKEN secret not set; skipping deploy."
+      - uses: actions/checkout@v4
+        if: env.CLOUDFLARE_API_TOKEN != ''
+      - uses: actions/setup-node@v4
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          node-version: 22
+          cache: npm
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm ci && npx astro build
+      - name: Deploy site (Cloudflare Pages, production)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx wrangler pages deploy dist --project-name ethfi --branch main --commit-hash "$GITHUB_SHA"
+      - name: Deploy weather Worker
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: workers/weather
+        run: npx wrangler deploy
