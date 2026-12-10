@@ -497,3 +497,7 @@ ol.rules li strong { display: block; margin-bottom: 4px; }
   .gastiles .ro .v small, .gastiles .ro .s { display: none; }
   ol.rules { grid-template-columns: 1fr; }
 }
+
+/* readout values scale with their tile so long numbers never clip */
+.readouts .ro .v { font-size: clamp(21px, 1.9vw, 30px); }
+@media (max-width: 820px) { .readouts .ro .v { font-size: 22px; } }
