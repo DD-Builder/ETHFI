@@ -33,7 +33,7 @@ const reviewed = g.data.reviewed.toLocaleDateString("en-US", { year: "numeric", 
     <p>{g.data.summary}</p>
     <p class="meta" style="margin-top:18px">Last reviewed {reviewed} · {minutes} min read · Not financial advice</p>
     {g.data.partners.length > 0 && (
-      <div class="guide-tools"><span class="lbl">Tools in this guide</span><span class="gt-links">{g.data.partners.map((p) => <AffiliateLink id={p} />)}<a href="#tools" class="gt-jump">Compare ↓</a></span>{interests.length > 0 && <span class="gt-int">{interests.join(" ")}</span>}</div>
+      <div class="guide-tools" data-place="guide-top"><span class="lbl">Tools in this guide</span><span class="gt-links">{g.data.partners.map((p) => <AffiliateLink id={p} />)}<a href="#tools" class="gt-jump">Compare ↓</a></span>{interests.length > 0 && <span class="gt-int">{interests.join(" ")}</span>}</div>
     )}
   </div>
   <div class="article">

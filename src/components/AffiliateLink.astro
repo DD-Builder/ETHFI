@@ -7,6 +7,7 @@ const gated = isGeoGated(id);
 <a
   href={linkFor(id)}
   rel="sponsored noopener"
+  data-aff={id}
   target="_blank"
   class={cls}
   data-geo-gated={gated ? "" : undefined}

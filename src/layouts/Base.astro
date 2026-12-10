@@ -63,6 +63,7 @@ const analytics = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
       import "../scripts/motion";
       import "../scripts/live";
       import "../scripts/geo-gate";
+      import "../scripts/track";
     </script>
     {analytics && (
       <script defer is:inline src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: analytics })}></script>

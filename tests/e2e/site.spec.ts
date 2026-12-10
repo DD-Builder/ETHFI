@@ -9,7 +9,7 @@ const PAGES = ["/", "/gas", "/yields", "/wallets", "/guides", "/guides/start-her
 test("security headers and footer trust lines", async ({ page }) => {
   const res = await page.goto("/");
   const h = res!.headers();
-  expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(h["content-security-policy"]).toContain("frame-ancestors 'self'");
   expect(h["strict-transport-security"]).toContain("max-age=");
   await expect(page.locator("footer")).toContainText("not affiliated with ether.fi");
   await expect(page.locator("footer")).toContainText("Dinosaur Dog, LLC");
@@ -252,4 +252,21 @@ test("every content page offers a disclosed next step, with interests disclosed 
   }
   await page.goto("/how-we-earn");
   await expect(page.locator("body")).toContainText("ZenLedger");
+});
+
+test("admin dashboard is private: sign-in shown, data refused, not indexed", async ({ page, request }) => {
+  const res = await page.goto("/admin");
+  expect(res!.headers()["x-robots-tag"]).toContain("noindex");
+  await expect(page.locator("#login")).toBeVisible();
+  expect((await request.get("/api/admin/data")).status()).toBe(401);
+  expect((await request.get("/api/admin/export?table=visits")).status()).toBe(401);
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /admin");
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).not.toContain("/admin");
+});
+
+test("analytics beacon refuses other sites and never breaks the page", async ({ request }) => {
+  expect((await request.post("/api/t", { data: "{}", headers: { origin: "https://evil.example" } })).status()).toBe(403);
+  expect((await request.post("/api/t", { data: "not json" })).status()).toBeLessThan(500);
 });

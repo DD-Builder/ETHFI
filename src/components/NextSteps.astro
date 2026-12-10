@@ -9,7 +9,7 @@ const interests = [...new Set(steps.flatMap((s) => s.partners).map((p) => (AFFIL
 const anyExchange = steps.some((s) => s.partners.some((p) => AFFILIATES[p].category === "exchange"));
 ---
 {steps.length > 0 && (
-  <section class="nextsteps" aria-label={heading}>
+  <section class="nextsteps" aria-label={heading} data-place="next-steps">
     <span class="lbl">{heading}</span>
     <div class="ns-grid">
       {steps.map((s) => (

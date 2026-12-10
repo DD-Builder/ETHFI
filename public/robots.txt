@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /embed/
+Disallow: /admin
 
 Sitemap: https://ethfi.xyz/sitemap.xml

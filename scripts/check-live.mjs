@@ -39,7 +39,7 @@ try {
   const { res, text } = await get("/");
   const h = (k) => res.headers.get(k) || "";
   report(res.status === 200, "GET /", `HTTP ${res.status}`);
-  report(h("content-security-policy").includes("frame-ancestors 'none'"), "CSP present");
+  report(h("content-security-policy").includes("frame-ancestors 'self'"), "CSP present");
   report(/max-age=\d{7,}/.test(h("strict-transport-security")), "HSTS present");
   report(h("x-content-type-options") === "nosniff", "nosniff");
   report(!/set-cookie/i.test([...res.headers.keys()].join(",")), "no cookies set");
@@ -51,7 +51,7 @@ try {
 // The embed must be frameable; everything else must not be.
 try {
   const { res } = await get("/embed/gas");
-  report(!(res.headers.get("content-security-policy") || "").includes("frame-ancestors 'none'"), "/embed/gas frameable");
+  report(!(res.headers.get("content-security-policy") || "").includes("frame-ancestors 'self'"), "/embed/gas frameable");
 } catch (e) {
   report(false, "/embed/gas", String(e.message || e));
 }

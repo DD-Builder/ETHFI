@@ -1,0 +1,69 @@
+---
+/** Private analytics dashboard. The page is a static shell; all data comes from /api/admin behind a sign-in. */
+import "../styles/admin.css";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="dark" />
+    <title>Control tower · ethfi</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="adm">
+    <div id="login" class="login" hidden>
+      <form class="login-card" id="login-form">
+        <div class="brand"><span class="dot"></span>ethfi <b>control tower</b></div>
+        <p class="muted" id="login-msg">Owner sign-in.</p>
+        <label for="pw" class="lbl">Password</label>
+        <input id="pw" name="password" type="password" autocomplete="current-password" required minlength="12" />
+        <button type="submit">Sign in</button>
+        <p class="tiny muted">Visitor analytics here are cookieless and contain no names, emails or IP addresses.</p>
+      </form>
+    </div>
+
+    <div id="app" class="shell" hidden>
+      <aside class="side">
+        <div class="brand"><span class="dot"></span>ethfi <b>control tower</b></div>
+        <nav id="tabs">
+          <a href="#overview" data-tab="overview"><i>◎</i>Overview</a>
+          <a href="#live" data-tab="live"><i>●</i>Live <span class="live-n" id="live-badge">0</span></a>
+          <a href="#money" data-tab="money"><i>$</i>Partners &amp; revenue</a>
+          <a href="#journeys" data-tab="journeys"><i>⇶</i>Journeys</a>
+          <a href="#pages" data-tab="pages"><i>▤</i>Pages</a>
+          <a href="#sources" data-tab="sources"><i>↘</i>Sources</a>
+          <a href="#audience" data-tab="audience"><i>◍</i>Audience &amp; map</a>
+          <a href="#visits" data-tab="visits"><i>☰</i>Every visit</a>
+          <a href="#clickmap" data-tab="clickmap"><i>✣</i>Click maps</a>
+        </nav>
+        <div class="side-foot">
+          <div class="lbl">Export CSV</div>
+          <div class="exports"><a data-export="visits">Visits</a><a data-export="views">Page views</a><a data-export="clicks">Clicks</a><a data-export="events">Events</a></div>
+          <button id="logout" class="ghost">Sign out</button>
+          <p class="tiny muted">Cookieless. Visitor ids reset daily. No IPs stored. GPC respected.</p>
+        </div>
+      </aside>
+      <main class="main">
+        <header class="bar">
+          <div class="ranges" id="ranges">
+            <button data-range="1h">1h</button><button data-range="today">Today</button><button data-range="24h">24h</button><button data-range="7d">7d</button><button data-range="30d">30d</button><button data-range="90d">90d</button><button data-range="365d">12m</button>
+            <span class="custom"><input type="date" id="d-from" aria-label="From" /><span>→</span><input type="date" id="d-to" aria-label="To" /></span>
+          </div>
+          <div class="filters" id="filters"></div>
+          <div class="status"><span id="updated" class="muted tiny"></span><button id="refresh" class="ghost" title="Refresh">↻</button></div>
+        </header>
+        <div id="notice" class="notice" hidden></div>
+        <section id="view" class="view" aria-live="polite"><div class="loading">Loading…</div></section>
+      </main>
+    </div>
+
+    <div id="drawer" class="drawer" hidden><div class="drawer-in"><button class="x" id="drawer-x" aria-label="Close">×</button><div id="drawer-body"></div></div></div>
+
+    <script>
+      import "../scripts/admin/app";
+    </script>
+  </body>
+</html>
