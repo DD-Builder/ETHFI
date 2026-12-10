@@ -18,6 +18,7 @@ const pages = [
   { slug: "yields", eyebrow: "STAKING · RANGE", title: "Staking yields, <b>with the risks.</b>" },
   { slug: "wallets", eyebrow: "HARDWARE WALLETS", title: "Ledger vs Trezor, <b>honestly compared.</b>" },
   { slug: "convert", eyebrow: "TOOLS · CONVERTER", title: "ETH, gwei, wei, <b>dollars.</b>" },
+  { slug: "staking-queue", eyebrow: "LIVE · BEACON CHAIN", title: "The staking queue, <b>right now.</b>" },
   { slug: "staking-tokens", eyebrow: "EXPLAINER · STAKING", title: "stETH, rETH, weETH: <b>what they are.</b>" },
   { slug: "glossary", eyebrow: "GLOSSARY", title: "Ethereum's words, <b>plainly.</b>" },
 ];

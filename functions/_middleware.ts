@@ -5,6 +5,7 @@ import { verdict } from "../src/lib/gas";
 import type { Result } from "../src/lib/types";
 import { listReports, readBeacon, readSamples, type KV } from "../src/lib/weatherStore";
 import { DAY, isoWeek, reportHtml, summarize, type Report } from "../src/lib/weather";
+import { queueHistoryRows, queueValues } from "../src/lib/stakingQueue";
 
 /** Pages whose HTML gets live numbers written in at the edge, so crawlers and link previews see them. */
 const LIVE = new Set(["/", "/index", "/gas", "/yields", "/embed/gas"]);
@@ -18,6 +19,7 @@ export const onRequest: PagesFunction<{ WEATHER?: KV }> = async (ctx) => {
   const url = new URL(ctx.request.url);
   const path = url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
   if (path === "/weather" && ctx.request.method === "GET" && ctx.env.WEATHER) return withWeather(res, ctx.env.WEATHER);
+  if (path === "/staking-queue" && ctx.request.method === "GET" && ctx.env.WEATHER) return withQueue(res, ctx.env.WEATHER);
   if (ctx.request.method !== "GET" || !LIVE.has(path)) return res;
   if (!(res.headers.get("content-type") || "").includes("text/html")) return res;
 
@@ -72,6 +74,26 @@ async function withWeather(res: Response, kv: KV): Promise<Response> {
     if (!reports.length) return res;
     const html = reports.map(reportHtml).join("");
     const out = new HTMLRewriter().on('[data-live-html="weather"]', { element: (el) => { el.setInnerContent(html, { html: true }); } }).transform(res);
+    const h = new Headers(out.headers);
+    h.set("cache-control", "public, max-age=0, s-maxage=300");
+    return new Response(out.body, { status: out.status, headers: h });
+  } catch {
+    return res;
+  }
+}
+
+/** /staking-queue: the latest hourly beacon reading and a daily history, written into the HTML. */
+async function withQueue(res: Response, kv: KV): Promise<Response> {
+  try {
+    const now = Math.floor(Date.now() / 1000);
+    const samples = await within(readBeacon(kv, now - 15 * DAY, now), 2000);
+    if (!samples?.length) return res;
+    const vals = queueValues(samples, now);
+    const rows = queueHistoryRows(samples);
+    let rw = new HTMLRewriter();
+    if (vals) rw = rw.on("[data-live]", { element(el) { const k = el.getAttribute("data-live") || ""; if (k in vals) el.setInnerContent(vals[k]); } });
+    if (rows) rw = rw.on('[data-live-html="queue-history"]', { element: (el) => { el.setInnerContent(rows, { html: true }); } });
+    const out = rw.transform(res);
     const h = new Headers(out.headers);
     h.set("cache-control", "public, max-age=0, s-maxage=300");
     return new Response(out.body, { status: out.status, headers: h });

@@ -1,0 +1,52 @@
+---
+import Base from "../layouts/Base.astro";
+import Faq from "../components/Faq.astro";
+import { QUEUE_FAQ, faqJsonLd } from "../data/faqs";
+---
+<Base image="/og/staking-queue.png" title="Ethereum staking queue: how long is the wait right now?" description="Live Ethereum validator entry queue: how much ETH is waiting to be staked, the estimated wait, and the trend over the last two weeks. Read hourly from a public beacon node." jsonLd={[
+  faqJsonLd(QUEUE_FAQ),
+  { "@type": "WebPage", name: "Ethereum staking queue", url: "https://ethfi.xyz/staking-queue", description: "Live Ethereum validator entry queue and estimated wait.", publisher: { "@id": "https://ethfi.xyz/#org" } },
+]}>
+  <div class="page-head">
+    <span class="lbl eyebrow">Live · Beacon chain</span>
+    <h1>The staking queue, <b>right now.</b></h1>
+    <p>New ETH has to wait its turn before it starts earning staking rewards. Here's how long the line is, read every hour from Ethereum's beacon chain.</p>
+  </div>
+
+  <section aria-labelledby="q-h" class="card panel">
+    <h2 id="q-h" class="lbl">Entry queue</h2>
+    <div class="tiles" style="margin-top:14px">
+      <div class="ro"><span class="lbl">ETH waiting</span><span class="v" data-live="q-eth">—</span></div>
+      <div class="ro"><span class="lbl">Estimated wait</span><span class="v" data-live="q-wait">—</span></div>
+      <div class="ro"><span class="lbl">Deposits waiting</span><span class="v" data-live="q-count">—</span></div>
+      <div class="ro"><span class="lbl">Beacon chain</span><span class="v" style="font-size:18px" data-live="q-final">—</span></div>
+    </div>
+    <p class="src">Reading at <span data-live="q-updated">— (no recent reading; check back shortly)</span> · Max pace <span data-live="q-churn">256 ETH per epoch</span> · Source: a public beacon node, standard Beacon API · The wait assumes the queue moves at the maximum pace.</p>
+  </section>
+
+  <section aria-labelledby="hist-h">
+    <h2 id="hist-h">The last two weeks</h2>
+    <div class="card tablebox" style="margin-top:14px">
+      <table class="data">
+        <thead><tr><th scope="col">Day (UTC)</th><th scope="col">ETH waiting</th><th scope="col">Deposits</th><th scope="col">Est. wait</th></tr></thead>
+        <tbody data-live-html="queue-history"><tr><td colspan="4" class="unavail">History builds up from December 10, 2026, one reading a day.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="what-h">
+    <div class="prose narrow">
+      <h2 id="what-h">What the queue is</h2>
+      <p>When someone deposits ETH to run a new validator, it doesn't start working straight away. Ethereum only lets a limited amount of new stake in at a time, so the group securing the network can't change suddenly. Everything above that limit waits in the <strong>entry queue</strong>.</p>
+      <p>The limit is counted in ETH: at most 256 ETH can become active each epoch (an epoch is 6.4 minutes), about 57,600 ETH a day. Divide the ETH waiting by that pace and you get the wait. A long queue usually means a lot of new money wants to stake, often from large staking providers or funds.</p>
+      <h3>What it means for you</h3>
+      <ul>
+        <li><strong>Running your own validator:</strong> your ETH earns nothing until it reaches the front.</li>
+        <li><strong>Buying a staking token</strong> like stETH or rETH: no wait for you. See <a href="/staking-tokens">staking tokens explained</a> for how they differ, and <a href="/yields">yields compared</a> for current rates and risks.</li>
+        <li><strong>Either way,</strong> staking rewards are generally taxed as income in the US. Our <a href="/guides/crypto-taxes-us">crypto tax guide</a> covers the basics.</li>
+      </ul>
+      <p class="small">This page tracks the entry queue only, not the exit queue. Figures update hourly and are a guide, not a promise. Not financial advice. The <a href="/weather">weekly network weather</a> includes the queue in its summary.</p>
+    </div>
+  </section>
+  <Faq items={QUEUE_FAQ} />
+</Base>

@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 const { mockApi } = createRequire(import.meta.url)("./mockapi.cjs") as { mockApi: (p: Page, o?: object) => Promise<void> };
 
 const PAGES = ["/", "/gas", "/yields", "/wallets", "/guides", "/guides/start-here", "/guides/crypto-taxes-us",
-  "/about", "/how-we-earn", "/disclaimer", "/privacy", "/domain", "/widget", "/atis", "/embed/gas", "/weather", "/glossary", "/convert", "/staking-tokens"];
+  "/about", "/how-we-earn", "/disclaimer", "/privacy", "/domain", "/widget", "/atis", "/embed/gas", "/weather", "/glossary", "/convert", "/staking-tokens", "/staking-queue"];
 
 test("security headers and footer trust lines", async ({ page }) => {
   const res = await page.goto("/");

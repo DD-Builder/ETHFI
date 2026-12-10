@@ -17,6 +17,7 @@ Every live number shows its source and freshness; when a source fails the site s
 - [Unit converter and fee calculator](${S}/convert): exact ETH, gwei, wei and USD conversion; transaction cost from gas and gas price
 
 ## Explainers
+- [Ethereum staking queue](${S}/staking-queue): live validator entry queue in ETH, estimated wait, two-week daily history; read hourly from a public beacon node
 - [Staking tokens explained](${S}/staking-tokens): stETH, rETH, cbETH, weETH, ezETH and others; liquid staking vs restaking; rebasing vs value-accruing
 - [Glossary](${S}/glossary): plain definitions of common Ethereum terms
 - [Hardware wallets compared](${S}/wallets)
