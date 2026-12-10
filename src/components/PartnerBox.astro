@@ -6,7 +6,7 @@ const { ids } = Astro.props;
 const anyExchange = ids.some((id) => AFFILIATES[id].category === "exchange");
 ---
 {ids.length > 0 && (
-  <aside class="card panel" style="margin-top:40px" aria-label="Tools mentioned">
+  <aside class="card panel" id="tools" style="margin-top:40px;scroll-margin-top:24px" aria-label="Tools mentioned">
     <span class="lbl">Tools mentioned in this guide</span>
     <ul style="list-style:none;margin-top:12px;display:grid;gap:12px">
       {ids.map((id) => (

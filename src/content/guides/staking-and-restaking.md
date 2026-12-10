@@ -1,10 +1,12 @@
 ---
 title: "Staking and restaking, explained"
 summary: "How Ethereum staking and restaking work, the main ways to take part, the risks in plain terms, and how to read a yield number honestly."
-order: 5
+order: 12
 reviewed: 2026-12-09
 affiliate: false
 partners: []
+nextSteps: [tax, protect]
+next: crypto-taxes-us
 ---
 
 Staking is how Ethereum stays secure. People lock up ETH, run (or pay someone to run) software that checks and adds new blocks, and earn rewards for doing it honestly. Restaking is a newer idea that reuses that same staked ETH to secure other services in exchange for extra rewards, and extra risk.

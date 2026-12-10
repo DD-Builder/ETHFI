@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import NextSteps from "../components/NextSteps.astro";
 import Signup from "../components/Signup.astro";
 ---
 <Base image="/og/weather.png" title="Network weather — Ethereum, week by week" description="A weekly, plain-English summary of Ethereum conditions: fees and when they were lowest, layer-2 blob traffic, beacon chain finality, the staking entry queue, and staking rates.">
@@ -22,4 +23,5 @@ import Signup from "../components/Signup.astro";
       <p class="small" style="margin-top:8px">Fees, block load and blobs every 15 minutes from public Ethereum nodes. Finality and the staking entry queue hourly from a public beacon node, using the standard Beacon API. ETH price from public market data; staking rates from DefiLlama. Written up automatically from the numbers, the same way every week. No guesswork, no AI.</p>
     </aside>
   </div>
+  <NextSteps ids={["protect", "buy"]} />
 </Base>

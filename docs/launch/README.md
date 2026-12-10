@@ -8,7 +8,7 @@ Ready-to-paste copy for launching ethfi.xyz. Everything here is written in a neu
 | [reddit.md](reddit.md) | Drafts for r/ethereum, r/ethfinance (daily thread), r/CryptoCurrency |
 | [social.md](social.md) | Launch post + 4 follow-ups each for Farcaster, X, Bluesky |
 | [outreach.md](outreach.md) | Widget email to bloggers/newsletters, newsletter tip, ethereum.org listing PR |
-| [partner-applications.md](partner-applications.md) | Application text for Ledger, Trezor, Koinly, CoinTracker, Coinbase, Kraken |
+| [partner-applications.md](partner-applications.md) | Application text for Ledger, Trezor, Koinly, CoinTracker, ZenLedger, Coinbase, Kraken |
 
 ---
 
@@ -26,7 +26,7 @@ Times are US Eastern. Post from accounts that don't lead back to a person (see t
 7. [ ] Load `/widget` and paste the iframe snippet into a blank test page.
 8. [ ] Every partner link is labelled "partner"; `/how-we-earn` lists every partner and the site's own financial interests.
 9. [ ] Email signup: either works with double opt-in, or shows "Email updates open soon". Don't promote `/weather` until it's live.
-10. [ ] Re-read the twelve guides for anything out of date (tax dates, wallet models).
+10. [ ] Re-read the thirteen guides for anything out of date (tax dates, wallet models).
 11. [ ] Record a 10–15 second screen capture of the globe for social posts (see `social.md`).
 12. [ ] Make sure `hello@ethfi.xyz` receives mail and you can reply from it.
 

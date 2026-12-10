@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import NextSteps from "../components/NextSteps.astro";
 ---
 <Base image="/og/yields.png" title="Staking & restaking yields compared" description="Ethereum liquid staking and restaking options side by side: live APY, size, and the main risk of each in one sentence. Yields vary and are never guaranteed.">
   <div class="page-head">
@@ -36,6 +37,7 @@ import Base from "../layouts/Base.astro";
       <p>We show providers as neutral data rows. We are not affiliated with any of them and earn nothing from this table. People connected to this site own shares in Coinbase, which issues cbETH; it is ranked by the same data as every other row. Read <a href="/guides/staking-and-restaking">Staking and restaking, explained</a> before choosing.</p>
     </div>
   </section>
+  <NextSteps ids={["tax", "protect"]} heading="Before you stake" />
 </Base>
 <script>
   import { onUpdate, priceOk } from "../scripts/store";

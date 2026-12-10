@@ -1,10 +1,12 @@
 ---
 title: "Spot ETH ETFs vs holding ETH yourself"
 summary: "How US spot ether ETFs compare with holding ETH directly, covering custody, fees, staking, taxes and on-chain use, so you can judge which fits you."
-order: 12
+order: 13
 reviewed: 2026-12-10
 affiliate: false
 partners: []
+nextSteps: [buy, protect]
+next: hardware-wallet
 ---
 
 There are now two quite different ways to own exposure to ETH in the US. You can buy ETH itself and hold it in a wallet or on an exchange, or you can buy shares of a **spot ether ETF** through an ordinary brokerage account. Both track the price of ETH, but they are not the same thing, and the differences matter more than the headline price.

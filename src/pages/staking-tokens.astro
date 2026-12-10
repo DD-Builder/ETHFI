@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import NextSteps from "../components/NextSteps.astro";
 import { STAKING_TOKENS, STAKING_FAQ, PAY_STYLE } from "../data/stakingTokens";
 import { faqJsonLd } from "../data/faqs";
 
@@ -110,6 +111,7 @@ const reviewed = "December 10, 2026";
     <div class="prose narrow"><p>Live rates for both are on <a href="/yields">the yields page</a>. If the restaking rate is only a little higher than plain staking, ask whether that small extra is worth the extra ways to lose.</p></div>
   </section>
 
+  <NextSteps ids={["tax", "protect"]} heading="Before you stake" />
   <section aria-labelledby="faq-h">
     <div class="prose narrow">
       <h2 id="faq-h">Questions people ask</h2>

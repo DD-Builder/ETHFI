@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import NextSteps from "../components/NextSteps.astro";
 import Faq from "../components/Faq.astro";
 import { QUEUE_FAQ, faqJsonLd } from "../data/faqs";
 ---
@@ -53,5 +54,6 @@ import { QUEUE_FAQ, faqJsonLd } from "../data/faqs";
       <div class="side-row"><span class="lbl">Don't want to wait?</span><p class="small" style="margin-top:8px;color:var(--ink2)">Staking tokens can be bought straight away and start earning at once. Each has its own risks.</p><p style="margin-top:10px"><a href="/staking-tokens">Staking tokens explained →</a><br /><a href="/yields">Compare rates and risks →</a></p></div>
     </aside>
   </section>
+  <NextSteps ids={["tax", "protect"]} heading="While you wait" />
   <Faq items={QUEUE_FAQ} />
 </Base>

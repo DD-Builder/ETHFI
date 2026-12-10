@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import NextSteps from "../components/NextSteps.astro";
 import AffiliateLink from "../components/AffiliateLink.astro";
 const rows = [
   ["Made by", "Ledger SAS, France (founded 2014)", "SatoshiLabs, Czech Republic (Trezor since 2014)"],
@@ -48,6 +49,8 @@ const rows = [
       </ol>
     <div class="prose narrow">
       <p style="margin-top:18px">Step-by-step setup is in <a href="/guides/hardware-wallet">How to set up a hardware wallet</a>.</p>
+      <p><strong>Already use a phone wallet?</strong> Keep it for small, everyday amounts. A hardware wallet is for savings: it holds the keys, and your phone or computer only shows balances and asks the device to approve. Both makers have phone apps; check which models connect to your phone before you buy. Liquid staking tokens such as stETH or rETH can be held the same way.</p>
     </div>
   </section>
+  <NextSteps ids={["buy", "taxSell"]} heading="Don't own ETH yet?" />
 </Base>

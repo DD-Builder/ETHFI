@@ -1,10 +1,11 @@
 ---
 title: "Layer 2 networks, explained"
 summary: "How Ethereum layer 2 rollups work, why they are cheaper, what bridging involves, and how to judge a network's maturity before you use it."
-order: 9
+order: 11
 reviewed: 2026-12-10
 affiliate: false
 partners: []
+nextSteps: [buy, protect]
 ---
 
 Ethereum's main network, often called **mainnet** or **layer 1**, has limited space. When it is busy, fees rise. Layer 2 networks are separate chains built on top of Ethereum that handle transactions more cheaply and then report back to mainnet.

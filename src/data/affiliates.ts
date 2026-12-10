@@ -53,6 +53,15 @@ export const AFFILIATES = {
     blurb: "Crypto portfolio and tax software, popular in the US.",
     terms: "A percentage of a paid plan if you buy after clicking.",
   },
+  zenledger: {
+    name: "ZenLedger",
+    category: "tax",
+    officialUrl: "https://zenledger.io",
+    affiliateUrl: "",
+    blurb: "US crypto tax software that imports exchange, wallet and DeFi activity and prepares IRS forms.",
+    terms: "A percentage of a paid plan if you buy after clicking.",
+    interest: "People connected to this site have invested in ZenLedger.",
+  },
   coinbase: {
     name: "Coinbase",
     category: "exchange",

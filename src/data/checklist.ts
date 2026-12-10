@@ -20,5 +20,5 @@ export const STEPS: Step[] = [
   { challenge: "Learn the scam tells", response: "BRIEFED", detail: "Wallet drainers, fake support, address poisoning.",
     guide: { href: "/guides/avoid-scams", label: "Read the guide" }, partners: [] },
   { challenge: "Know your tax duties (US)", response: "NOTED", detail: "What counts as taxable, and the new Form 1099-DA.",
-    guide: { href: "/guides/crypto-taxes-us", label: "Read the guide" }, partners: ["koinly", "cointracker"] },
+    guide: { href: "/guides/crypto-taxes-us", label: "Read the guide" }, partners: ["koinly", "cointracker", "zenledger"] },
 ];

@@ -1,10 +1,11 @@
 ---
 title: "Spot and avoid crypto scams"
 summary: "How common crypto scams work, from wallet drainers to fake support and address poisoning, and what to do if you have been targeted."
-order: 4
+order: 5
 reviewed: 2026-12-09
 affiliate: false
 partners: []
+nextSteps: [buy, protect]
 ---
 
 Most people who lose crypto are not hacked in a technical sense. They are persuaded to sign a transaction, share a recovery phrase, or send funds to the wrong place. Scams follow recognisable patterns, and once you know them they become much easier to spot.

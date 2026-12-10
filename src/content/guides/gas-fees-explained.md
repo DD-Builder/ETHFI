@@ -1,10 +1,11 @@
 ---
 title: "Ethereum gas fees, explained"
 summary: "What gas is, how Ethereum sets fees, why they spike, and practical ways to pay less without getting stuck or wasting money."
-order: 8
+order: 10
 reviewed: 2026-12-10
 affiliate: false
 partners: []
+nextSteps: [protect, buy]
 ---
 
 Every action on Ethereum costs a fee, paid in ETH. Sending ETH, swapping a token, approving an app or minting an NFT all need the network to do some work, and gas is how that work is measured and paid for.

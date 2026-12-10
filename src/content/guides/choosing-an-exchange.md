@@ -1,10 +1,11 @@
 ---
 title: "How to choose a crypto exchange"
 summary: "What to check before you open an exchange account: licensing, custody, fees, security, support and the red flags that should send you elsewhere."
-order: 6
+order: 2
 reviewed: 2026-12-09
 affiliate: true
 partners: [coinbase, kraken]
+nextSteps: [protect]
 ---
 
 For most people, an exchange is the on-ramp to Ethereum. It is where you turn dollars into ETH, and often where you turn ETH back into dollars. It is also a company holding your money, which means choosing one deserves the same care you would give a bank or a broker.

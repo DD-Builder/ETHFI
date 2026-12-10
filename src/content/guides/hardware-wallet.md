@@ -1,7 +1,7 @@
 ---
 title: "How to set up a hardware wallet"
 summary: "Buy, set up and test a hardware wallet step by step, so you hold your own Ethereum keys instead of trusting an exchange."
-order: 2
+order: 3
 reviewed: 2026-12-09
 affiliate: true
 partners: [ledger, trezor]

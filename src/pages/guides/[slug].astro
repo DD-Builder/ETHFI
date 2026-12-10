@@ -2,19 +2,26 @@
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import PartnerBox from "../../components/PartnerBox.astro";
+import NextSteps from "../../components/NextSteps.astro";
+import AffiliateLink from "../../components/AffiliateLink.astro";
+import { AFFILIATES } from "../../data/affiliates";
 
 export async function getStaticPaths() {
   const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
-  return guides.map((g, i) => ({ params: { slug: g.id }, props: { g, next: guides[i + 1] ?? null } }));
+  return guides.map((g, i) => ({
+    params: { slug: g.id },
+    props: { g, next: (g.data.next ? guides.find((x) => x.id === g.data.next) : guides[i + 1]) ?? null },
+  }));
 }
 const { g, next } = Astro.props;
 const { Content, headings } = await render(g);
+const interests = g.data.partners.map((p) => (AFFILIATES[p] as { interest?: string }).interest).filter(Boolean);
 const h2s = headings.filter((h) => h.depth === 2);
 const words = (g.body ?? "").split(/\s+/).length;
 const minutes = Math.max(1, Math.round(words / 220));
 const reviewed = g.data.reviewed.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 ---
-<Base title={g.data.title} description={g.data.summary} affiliate={g.data.affiliate} image={`/og/${g.id}.png`} jsonLd={[
+<Base title={g.data.title} description={g.data.summary} affiliate={g.data.affiliate || g.data.partners.length > 0 || g.data.nextSteps.length > 0} image={`/og/${g.id}.png`} jsonLd={[
   { "@type": "Article", headline: g.data.title, description: g.data.summary, dateModified: g.data.reviewed.toISOString().slice(0, 10), url: `https://ethfi.xyz/guides/${g.id}`, image: `https://ethfi.xyz/og/${g.id}.png`, author: { "@id": "https://ethfi.xyz/#org" }, publisher: { "@id": "https://ethfi.xyz/#org" }, isAccessibleForFree: true },
   { "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "Guides", item: "https://ethfi.xyz/guides" },
@@ -25,9 +32,12 @@ const reviewed = g.data.reviewed.toLocaleDateString("en-US", { year: "numeric", 
     <h1 style="font-size:52px">{g.data.title}</h1>
     <p>{g.data.summary}</p>
     <p class="meta" style="margin-top:18px">Last reviewed {reviewed} · {minutes} min read · Not financial advice</p>
+    {g.data.partners.length > 0 && (
+      <div class="guide-tools"><span class="lbl">Tools in this guide</span><span class="gt-links">{g.data.partners.map((p) => <AffiliateLink id={p} />)}<a href="#tools" class="gt-jump">Compare ↓</a></span>{interests.length > 0 && <span class="gt-int">{interests.join(" ")}</span>}</div>
+    )}
   </div>
   <div class="article">
-    <article class="prose narrow"><Content /><PartnerBox ids={g.data.partners} /></article>
+    <article class="prose narrow"><Content /><PartnerBox ids={g.data.partners} /><NextSteps ids={g.data.nextSteps} /></article>
     <aside>
       {h2s.length > 2 && (
         <nav class="card toc" aria-label="On this page">

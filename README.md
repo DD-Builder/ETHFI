@@ -77,7 +77,7 @@ Apply in this order. Tax season peaks January–April, so do the tax partners fi
 When a programme gives you a tracking link, paste it into `affiliateUrl` for that company in **`src/data/affiliates.ts`**, commit, and push. Until then, links go to the company's plain website and earn nothing. Keep the `terms` line honest if a programme pays differently.
 
 ### 7. Read before launch
-The twelve guides in `src/content/guides/` were written carefully, but from memory and without web access. Please read them, and check these points in particular:
+The thirteen guides in `src/content/guides/` were written carefully, but from memory and without web access. Please read them, and check these points in particular:
 - **Taxes:** Form 1099-DA timing (gross proceeds for 2025 transactions; basis for covered assets from 2026), the 2025 repeal of the DeFi broker rule, per-wallet cost basis from 2025 (Rev. Proc. 2024-28), staking income (Rev. Rul. 2023-14). Check against irs.gov/filing/digital-assets.
 - **Wallets:** model names and the price bands on `/wallets`.
 - **Scams guide:** the current name of Etherscan's token-approval tool.

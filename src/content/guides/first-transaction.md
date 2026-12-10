@@ -1,7 +1,7 @@
 ---
 title: "Sending ETH safely: your first transaction"
 summary: "How to send ETH carefully: checking addresses, making a test send, choosing the right network, reading the confirmation screen and tracking the result."
-order: 11
+order: 6
 reviewed: 2026-12-10
 affiliate: true
 partners: [ledger, trezor]

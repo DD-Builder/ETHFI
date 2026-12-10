@@ -164,6 +164,7 @@ export const GLOSSARY: Term[] = [
       "That removes some middlemen but adds other risks: bugs in the contracts, faulty price feeds, and the chance of losing funds with no one to call. Returns are variable.\n\n" +
       "Start with small amounts, use well-established protocols, and review any approvals you give.",
     links: [
+      { href: "/guides/defi-explained", label: "DeFi, plainly" },
       { href: "/yields", label: "Yields" },
       { href: "/guides/avoid-scams", label: "Avoid scams" },
     ],

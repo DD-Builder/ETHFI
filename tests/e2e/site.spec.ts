@@ -237,3 +237,19 @@ test("no clipped numbers or sideways scrolling on phone and desktop widths", asy
     }
   }
 });
+
+test("every content page offers a disclosed next step, with interests disclosed beside the links", async ({ page }) => {
+  const guides = readdirSync("src/content/guides").map((f) => `/guides/${f.replace(/\.md$/, "")}`);
+  for (const path of ["/gas", "/convert", "/weather", "/yields", "/staking-tokens", "/staking-queue", "/wallets", ...guides]) {
+    await page.goto(path);
+    const links = page.locator('a[rel~="sponsored"]');
+    expect(await links.count(), `${path} has no partner link`).toBeGreaterThan(0);
+    // Every partner link is labelled, and an investment in ZenLedger is disclosed wherever it is linked.
+    for (const a of await links.all()) await expect(a.locator(".aff")).toHaveText("partner");
+    if (await page.locator('a[rel~="sponsored"][href*="zenledger"]').count()) {
+      await expect(page.locator("body")).toContainText("have invested in ZenLedger");
+    }
+  }
+  await page.goto("/how-we-earn");
+  await expect(page.locator("body")).toContainText("ZenLedger");
+});

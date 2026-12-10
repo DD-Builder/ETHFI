@@ -29,6 +29,7 @@ const more = [
     <summary aria-label="Menu"><span>Menu</span><i aria-hidden="true"></i></summary>
     <nav aria-label="Main (mobile)" class="mnav-panel card">
       {links.map(([href, label]) => (<a href={href} aria-current={path !== "/" && href.startsWith(path) ? "page" : undefined}>{label}</a>))}
+      <a href="/guides/choosing-an-exchange" aria-current={path === "/guides/choosing-an-exchange" ? "page" : undefined}>Buy ETH safely</a>
       <span class="lbl mnav-sub">Tools</span>
       {more.map(([href, label]) => (<a href={href} class="mnav-small" aria-current={href === path ? "page" : undefined}>{label}</a>))}
     </nav>

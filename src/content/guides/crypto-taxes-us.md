@@ -4,7 +4,7 @@ summary: "How the IRS treats crypto, which actions are taxable, what records to 
 order: 7
 reviewed: 2026-12-09
 affiliate: true
-partners: [koinly, cointracker]
+partners: [koinly, cointracker, zenledger]
 ---
 
 In the US, crypto is taxed. The rules are not as strange as they first appear, but they do catch people out, usually because they did not realize a particular action counted as a sale.
@@ -93,12 +93,14 @@ These rules have shifted during rollout, with transition relief along the way. C
 
 ## Tax software and when to hire a CPA
 
-Crypto tax software can save many hours. Typical tools, such as Koinly and CoinTracker, can:
+Crypto tax software can save many hours. Typical tools, such as Koinly, CoinTracker and ZenLedger, can:
 
 - Import your history from exchanges by file or API connection.
 - Read on-chain activity from wallet addresses.
 - Match transfers between your own wallets so they are not counted as sales.
 - Calculate gains, losses and income, and produce a completed Form 8949 or a file your tax software can import.
+
+(Disclosure: people connected to this site have invested in ZenLedger. See [how we earn](/how-we-earn).)
 
 Software is only as good as the data it receives. Review the results. Look for missing cost basis, transfers flagged as sales, and tokens with no price.
 

@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import NextSteps from "../components/NextSteps.astro";
 import Conditions from "../components/Conditions.astro";
 import Faq from "../components/Faq.astro";
 import { GAS_FAQ, faqJsonLd } from "../data/faqs";
@@ -43,6 +44,7 @@ import { GAS_FAQ, faqJsonLd } from "../data/faqs";
       <div class="side-row"><a href="/convert">Work out any fee →</a><br /><a href="/weather">Cheapest hours last week →</a></div>
     </aside>
   </section>
+  <NextSteps ids={["protect", "buy"]} heading="Fees are the small part" />
   <Faq items={GAS_FAQ} />
 </Base>
 <script>

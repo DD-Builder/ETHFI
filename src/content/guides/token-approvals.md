@@ -1,7 +1,7 @@
 ---
 title: "Token approvals: what you sign, and how to revoke them"
 summary: "What token approvals and permit signatures actually allow, why drainers exploit them, and how to review and revoke old permissions in your wallet."
-order: 10
+order: 8
 reviewed: 2026-12-10
 affiliate: true
 partners: [ledger, trezor]

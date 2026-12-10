@@ -5,6 +5,7 @@ order: 1
 reviewed: 2026-12-09
 affiliate: false
 partners: []
+nextSteps: [buy, protect]
 ---
 
 Ethereum is easier to understand once you drop the jargon. At its core, it is a shared computer that nobody owns. Thousands of independent machines around the world run the same software, keep the same records, and agree on every change. No company can switch it off, freeze your account on a whim, or quietly edit the history.

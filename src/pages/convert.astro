@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import NextSteps from "../components/NextSteps.astro";
 import { ACTIONS } from "../lib/gas";
 import Faq from "../components/Faq.astro";
 import { CONVERT_FAQ, faqJsonLd } from "../data/faqs";
@@ -55,6 +56,7 @@ import { CONVERT_FAQ, faqJsonLd } from "../data/faqs";
       <p class="small">Calculations run in your browser; nothing you type is sent anywhere. Not financial advice.</p>
     </div>
   </section>
+  <NextSteps ids={["protect", "buy"]} />
   <Faq items={CONVERT_FAQ} />
 </Base>
 <script>

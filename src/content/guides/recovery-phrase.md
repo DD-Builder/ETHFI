@@ -1,10 +1,11 @@
 ---
 title: "Protect your recovery phrase"
 summary: "Your recovery phrase is the master key to your crypto. Learn how to store it, who should never see it, and what to do if it is exposed."
-order: 3
+order: 4
 reviewed: 2026-12-09
 affiliate: false
 partners: []
+nextSteps: [protect]
 ---
 
 Your recovery phrase is the single most important thing to protect in crypto. It is a list of ordinary words, usually 12 or 24, that can rebuild your entire wallet on any compatible device. Anyone who has those words has your money. Anyone who loses them, along with their device, has lost their money.

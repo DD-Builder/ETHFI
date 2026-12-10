@@ -1,0 +1,28 @@
+---
+import { AFFILIATES } from "../data/affiliates";
+import { NEXT_STEPS, type NextStepId } from "../data/nextSteps";
+import AffiliateLink from "./AffiliateLink.astro";
+interface Props { ids: NextStepId[]; heading?: string; }
+const { ids, heading = "Where to go from here" } = Astro.props;
+const steps = ids.map((id) => NEXT_STEPS[id]);
+const interests = [...new Set(steps.flatMap((s) => s.partners).map((p) => (AFFILIATES[p] as { interest?: string }).interest).filter(Boolean))];
+const anyExchange = steps.some((s) => s.partners.some((p) => AFFILIATES[p].category === "exchange"));
+---
+{steps.length > 0 && (
+  <section class="nextsteps" aria-label={heading}>
+    <span class="lbl">{heading}</span>
+    <div class="ns-grid">
+      {steps.map((s) => (
+        <div class="card ns">
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+          <a class="ns-guide" href={s.guide.href}>{s.guide.label} →</a>
+          {s.partners.length > 0 && (
+            <div class="ns-partners">{s.partners.map((p) => <AffiliateLink id={p} />)}</div>
+          )}
+        </div>
+      ))}
+    </div>
+    <p class="note">Links marked <span class="aff">partner</span> may earn us a commission at no cost to you.{interests.length > 0 && <> {interests.join(" ")}</>}{anyExchange && <span data-geo-alt> Exchange links aren't shown in some regions, including the UK.</span>} <a href="/how-we-earn">How we earn</a>.</p>
+  </section>
+)}
