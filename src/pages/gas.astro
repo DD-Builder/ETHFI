@@ -10,7 +10,7 @@ import { GAS_FAQ, faqJsonLd } from "../data/faqs";
     <h1>Gas, <b>right now.</b></h1>
     <p>Every Ethereum transaction pays a small fee called gas. It rises when the network is busy and falls when it's quiet. Here's what it costs this minute.</p>
   </div>
-  <div class="tiles">
+  <div class="tiles gastiles">
     <div class="card ro"><span class="lbl">Patient</span><span class="v"><span id="t-slow">—</span> <small>gwei</small></span><span class="s">base fee + small tip</span></div>
     <div class="card ro"><span class="lbl">Standard</span><span class="v"><span id="t-std">—</span> <small>gwei</small></span><span class="s">what most wallets pick</span></div>
     <div class="card ro"><span class="lbl">Fast</span><span class="v"><span id="t-fast">—</span> <small>gwei</small></span><span class="s">next block, usually</span></div>
@@ -23,7 +23,7 @@ import { GAS_FAQ, faqJsonLd } from "../data/faqs";
       <span class="spark-now" id="spark-now" aria-hidden="true"></span>
       <span class="spark-wait" id="spark-wait">Drawing: one point per block, every ~12 seconds…</span>
     </div>
-    <div class="spark-x" aria-hidden="true"><span id="spark-from"></span><span>now</span></div>
+    <div class="spark-x" aria-hidden="true"><span id="spark-from"></span><span id="spark-mid"></span><span>now</span></div>
     <p class="src">Readings every 15 minutes, then live with each new block while this page is open. Source: public Ethereum nodes · updated <span data-live="chain-ago">—</span></p>
   </div>
   <Conditions eyebrow="Conditions" />
@@ -71,6 +71,8 @@ import { GAS_FAQ, faqJsonLd } from "../data/faqs";
     if (ticks) ticks.innerHTML = g.ticks.map((t) => `<span style="top:${t.y.toFixed(1)}%">${fmtGweiShort(t.v)}</span>`).join("");
     const from = document.getElementById("spark-from");
     if (from) from.textContent = agoLabel(g.spanSec);
+    const mid = document.getElementById("spark-mid");
+    if (mid) mid.textContent = agoLabel(g.spanSec / 2);
     const range = document.querySelector<HTMLElement>('[data-hist="range"]');
     if (range) range.textContent = `low ${fmtGweiShort(g.lo)} · high ${fmtGweiShort(g.hi)} gwei`;
     if (seed.length < 3 && s.history.length > 1) { const lbl = document.querySelector<HTMLElement>('[data-hist="label"]'); if (lbl) lbl.textContent = "Base fee · blocks since you arrived"; }

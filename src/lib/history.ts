@@ -36,7 +36,7 @@ export function chart(points: Pt[], w = 600, h = 160): Chart | null {
   const t0 = pts[0][0], t1 = pts[pts.length - 1][0], tspan = t1 - t0 || 1;
   const vals = pts.map((p) => p[1]);
   const lo = Math.min(...vals), hi = Math.max(...vals);
-  const pad = (hi - lo) * 0.15 || Math.max(hi, 0.001) * 0.2;
+  const pad = (hi - lo) * 0.18 || Math.max(hi, 0.001) * 0.2;
   const base = lo - pad, span = hi - lo + 2 * pad;
   const X = (t: number) => ((t - t0) / tspan) * w;
   const Y = (v: number) => h - ((v - base) / span) * h;

@@ -1,6 +1,6 @@
 import { chainData, priceData, yieldsData } from "./_lib/data";
 import { liveValues, embedJson } from "../src/lib/liveValues";
-import { costRows, yieldRows } from "../src/lib/render";
+import { costRows, ratesMini, yieldRows } from "../src/lib/render";
 import { verdict } from "../src/lib/gas";
 import type { Result } from "../src/lib/types";
 import { listReports, readBeacon, readSamples, type KV } from "../src/lib/weatherStore";
@@ -9,8 +9,8 @@ import { queueHistoryRows, queueValues } from "../src/lib/stakingQueue";
 import { collectingHtml, gasHistory, queueHistoryHtml } from "../src/lib/history";
 
 /** Pages whose HTML gets live numbers written in at the edge, so crawlers and link previews see them. */
-const LIVE = new Set(["/", "/index", "/gas", "/yields", "/embed/gas"]);
-const WITH_YIELDS = new Set(["/", "/index", "/yields"]);
+const LIVE = new Set(["/", "/index", "/gas", "/yields", "/embed/gas", "/staking-tokens"]);
+const WITH_YIELDS = new Set(["/", "/index", "/yields", "/staking-tokens"]);
 
 const within = <T,>(p: Promise<T>, ms: number): Promise<T | null> =>
   Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]).catch(() => null);
@@ -65,6 +65,7 @@ export const onRequest: PagesFunction<{ WEATHER?: KV }> = async (ctx) => {
         .on('[data-hist="label"]', { element: (el) => { el.setInnerContent(hist.label); } })
         .on('[data-hist="range"]', { element: (el) => { el.setInnerContent(hist.range); } });
     }
+    if (y) rw = rw.on('[data-live-html="rates-mini"]', { element: (el) => { el.setInnerContent(ratesMini(y), { html: true }); } });
     if (y) rw = rw.on('[data-live-html="yields"]', { element: (el) => { el.setInnerContent(yieldRows(y, 1, p?.usd ?? null), { html: true }); } });
 
     const out = rw.transform(res);

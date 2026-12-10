@@ -19,8 +19,8 @@ const reviewed = "December 10, 2026";
     <p class="meta" style="margin-top:18px">Last reviewed {reviewed} · Not financial advice</p>
   </div>
 
-  <section aria-labelledby="short-h">
-    <div class="card panel narrow-card">
+  <section aria-labelledby="short-h" class="st-top">
+    <div class="card panel">
       <h2 id="short-h" class="lbl">The short version</h2>
       <ul class="short">
         <li><strong>Staking</strong> locks ETH to help run Ethereum. In return the network pays a reward, a few percent a year that changes over time.</li>
@@ -28,6 +28,11 @@ const reviewed = "December 10, 2026";
         <li><strong>A restaking token</strong> (weETH, ezETH, rsETH…) is staked ETH that is <em>also</em> used to secure other services, for extra rewards and extra ways to lose money.</li>
       </ul>
     </div>
+    <aside class="card panel" aria-labelledby="rates-h">
+      <h2 id="rates-h" class="lbl">Today's rates</h2>
+      <div data-live-html="rates-mini" class="rates-mini"><p class="small" style="margin-top:10px">Live rates for each token are on the <a href="/yields">yields page</a>.</p></div>
+      <p class="src">Source: DefiLlama · recent rate, not a promise · <a href="/yields">all rates and risks →</a></p>
+    </aside>
   </section>
 
   <section aria-labelledby="vs-h">

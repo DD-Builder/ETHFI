@@ -19,7 +19,7 @@ import { QUEUE_FAQ, faqJsonLd } from "../data/faqs";
       <div class="ro"><span class="lbl">ETH waiting</span><span class="v" data-live="q-eth">—</span></div>
       <div class="ro"><span class="lbl">Estimated wait</span><span class="v" data-live="q-wait">—</span></div>
       <div class="ro"><span class="lbl">Deposits waiting</span><span class="v" data-live="q-count">—</span></div>
-      <div class="ro"><span class="lbl">Beacon chain</span><span class="v" style="font-size:18px" data-live="q-final">—</span></div>
+      <div class="ro"><span class="lbl">Beacon chain</span><span class="v"><span class="pill-ok"><i></i><span data-live="q-final">—</span></span></span></div>
     </div>
     <div class="qbar" aria-hidden="true">
       <div class="meter"><i class="meter-fill" data-live-style="q-pct" style="width:0%"></i></div>
@@ -29,7 +29,7 @@ import { QUEUE_FAQ, faqJsonLd } from "../data/faqs";
   </section>
 
   <section aria-labelledby="hist-h">
-    <h2 id="hist-h">The last two weeks</h2>
+    <h2 id="hist-h" class="h3">The last two weeks</h2>
     <div data-live-html="queue-history"><p class="small" style="color:var(--ink2)">Readings started December 10, 2026; a daily table appears here from day 3.</p></div>
   </section>
 

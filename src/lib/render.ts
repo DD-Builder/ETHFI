@@ -24,3 +24,12 @@ export function yieldRows(rows: YieldRow[], amountEth: number, ethUsd: number | 
     })
     .join("");
 }
+
+/** A compact list of current rates, linking each token to its card on /staking-tokens. */
+export function ratesMini(rows: YieldRow[], symbols = ["stETH", "rETH", "cbETH", "weETH", "ezETH"]): string {
+  const pick = symbols.map((s) => rows.find((y) => y.symbol === s)).filter((y): y is YieldRow => !!y);
+  if (!pick.length) return "";
+  return `<ul>${pick
+    .map((y) => `<li><a href="#${esc(y.symbol.toLowerCase())}">${esc(y.symbol)}</a><span class="tag ${y.kind === "restaking" ? "r" : "l"}">${y.kind === "restaking" ? "Restaking" : "Liquid"}</span><b>${y.apy.toFixed(2)}%</b></li>`)
+    .join("")}</ul>`;
+}

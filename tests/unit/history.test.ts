@@ -44,3 +44,18 @@ describe("history helpers", () => {
     expect(queueHistoryHtml("<tr><td>x</td></tr>", 3, "December 10, 2026")).toContain("<table");
   });
 });
+
+import { ratesMini } from "../../src/lib/render";
+describe("rates beside the staking explainer", () => {
+  it("lists known tokens with their rate and links to their cards", () => {
+    const rows = [
+      { id: "a", name: "Lido", symbol: "stETH", kind: "liquid-staking", apy: 2.345, tvlUsd: 1, risk: "", url: "" },
+      { id: "b", name: "ether.fi", symbol: "weETH", kind: "restaking", apy: 3.6, tvlUsd: 1, risk: "", url: "" },
+    ] as any;
+    const html = ratesMini(rows);
+    expect(html).toContain('href="#steth"');
+    expect(html).toContain("2.35%");
+    expect(html).toContain("Restaking");
+    expect(ratesMini([])).toBe("");
+  });
+});
