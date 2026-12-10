@@ -197,11 +197,22 @@ describe("beacon chain", () => {
   it("samples the beacon chain once an hour", async () => {
     const kv = new MemKV();
     const f = fakeFetch((url, body) => (url.includes("beacon-api") ? beaconOk(url) : url.includes("coingecko") ? { ethereum: { usd: 3000 } } : rpcOk(url, body)));
-    await runSample({ WEATHER: kv }, f, new Date((MON + 3600 + 60) * 1000)); // :01, top of hour
-    await runSample({ WEATHER: kv }, f, new Date((MON + 3600 + 30 * 60) * 1000)); // :30, not
+    await runSample({ WEATHER: kv }, f, new Date((MON + 3600 + 60) * 1000)); // first run this hour: reads
+    await runSample({ WEATHER: kv }, f, new Date((MON + 3600 + 30 * 60) * 1000)); // already have one: skips
     const bs = await readBeacon(kv, MON, MON + DAY);
     expect(bs).toHaveLength(1);
     expect(bs[0].slice(1)).toEqual([2, 1032, 2, 256]);
+  });
+  it("retries later in the hour when the beacon node fails, and records why", async () => {
+    const kv = new MemKV();
+    let up = false;
+    const f = fakeFetch((url, body) => (url.includes("beacon-api") ? (up ? beaconOk(url) : new Response("busy", { status: 429 })) : url.includes("coingecko") ? { ethereum: { usd: 3000 } } : rpcOk(url, body)));
+    await runSample({ WEATHER: kv }, f, new Date((MON + 7200 + 60) * 1000));
+    expect(await readBeacon(kv, MON, MON + DAY)).toHaveLength(0);
+    expect(kv.m.get("flag:beaconError")).toContain("HTTP 429");
+    up = true;
+    await runSample({ WEATHER: kv }, f, new Date((MON + 7200 + 15 * 60) * 1000));
+    expect(await readBeacon(kv, MON, MON + DAY)).toHaveLength(1);
   });
   it("adds blobs, finality and the entry queue to the weekly report", () => {
     const samples = week().map((s, i): Sample => [s[0], s[1], s[2], s[3], i % 7]);

@@ -47,7 +47,7 @@ async function text(fetchFn: Fetch, url: string): Promise<string> {
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
     const res = await fetchFn(url, { headers: HEADERS, signal: ctrl.signal });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status} ${url.split("/").slice(-1)[0]}`);
     return await res.text();
   } finally {
     clearTimeout(timer);
@@ -77,14 +77,23 @@ export async function readBeacon(fetchFn: Fetch, base: string): Promise<Beacon> 
   };
 }
 
+/** Why the last getBeacon() call failed (for the job log), or "" if it succeeded. */
+export let lastBeaconError = "";
+
 export async function getBeacon(fetchFn: Fetch): Promise<Result<Beacon>> {
+  const errors: string[] = [];
   for (const base of BEACON_URLS) {
-    try {
-      return ok(await readBeacon(fetchFn, base), "Public beacon node");
-    } catch {
-      /* try next */
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const b = ok(await readBeacon(fetchFn, base), "Public beacon node");
+        lastBeaconError = "";
+        return b;
+      } catch (e) {
+        errors.push(`${new URL(base).host}: ${e instanceof Error ? e.message : String(e)}`.slice(0, 160));
+      }
     }
   }
+  lastBeaconError = errors.join(" | ");
   return unavailable("Public beacon node");
 }
 

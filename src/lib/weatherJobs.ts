@@ -5,7 +5,7 @@
 import { getChain } from "./chain";
 import { getPrice } from "./price";
 import { getYields } from "./yields";
-import { getBeacon } from "./beacon";
+import { getBeacon, lastBeaconError } from "./beacon";
 import { alertEmail, emailMarkdown, emailSubject, isoWeek, postText, previousWeek, shouldAlert, summarize, DAY, type BeaconSample, type Report, type Sample } from "./weather";
 import { appendBeacon, appendSample, getFlag, readBeacon, readSamples, saveReport, setFlag, type KV } from "./weatherStore";
 import { blueskyPost, buttondownEmail, parseEmailMode, parseSocialMode } from "./deliver";
@@ -52,14 +52,18 @@ export interface JobLog { job: string; actions: string[] }
 export async function runSample(env: WeatherEnv, fetchFn: Fetch, now = new Date()): Promise<JobLog> {
   const log: JobLog = { job: "sample", actions: [] };
   const t = Math.floor(now.getTime() / 1000);
-  // Once an hour (the run in the first quarter of the hour): beacon chain health.
-  if (now.getUTCMinutes() < 15) {
+  // Beacon chain health once an hour: any run in an hour that has no reading yet tries (up to 4 a hour).
+  const hourStart = t - (t % 3600);
+  if (!(await readBeacon(env.WEATHER, hourStart, t)).length) {
     const b = await getBeacon(fetchFn);
     if (b.status === "ok") {
       const bs: BeaconSample = [t, b.data.finalityLag, +b.data.entryQueueEth.toFixed(1), b.data.entryQueueCount, b.data.churnEthPerEpoch];
       await appendBeacon(env.WEATHER, bs);
       log.actions.push(`beacon: lag ${bs[1]}, queue ${bs[2]} ETH`);
-    } else log.actions.push("beacon unavailable");
+    } else {
+      log.actions.push(`beacon unavailable: ${lastBeaconError}`);
+      await setFlag(env.WEATHER, "beaconError", `${now.toISOString()} ${lastBeaconError}`);
+    }
   }
   const [chain, price] = await Promise.all([getChain(fetchFn), getPrice(fetchFn)]);
   if (chain.status !== "ok") {
