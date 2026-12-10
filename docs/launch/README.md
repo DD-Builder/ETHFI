@@ -21,12 +21,12 @@ Times are US Eastern. Post from accounts that don't lead back to a person (see t
 2. [ ] Check `/api/chain`, `/api/price`, `/api/yields` return `"status":"ok"` (or equivalent) with current values.
 3. [ ] Compare the base fee with one other gas tracker and the ETH price with one other price source. Spot-check two staking yields against DefiLlama.
 4. [ ] View source (not the browser inspector) on the home page and `/gas`: real numbers should be in the HTML, not placeholders.
-5. [ ] "Is now a good time to send?" shows a verdict and dollar costs. The staking calculator works for 1, 10 and 32 ETH.
+5. [ ] "Is now a good time to send?" shows a verdict and dollar costs. The "If I stake" calculator on /yields works for 1, 10 and 32 ETH. /staking-queue shows a reading from the last hour.
 6. [ ] Run the pre-flight checklist to the end ("Bravo Zulu. Cleared for takeoff.").
 7. [ ] Load `/widget` and paste the iframe snippet into a blank test page.
 8. [ ] Every partner link is labelled "partner"; `/how-we-earn` lists every partner and the site's own financial interests.
 9. [ ] Email signup: either works with double opt-in, or shows "Email updates open soon". Don't promote `/weather` until it's live.
-10. [ ] Re-read the seven guides for anything out of date (tax dates, wallet models).
+10. [ ] Re-read the twelve guides for anything out of date (tax dates, wallet models).
 11. [ ] Record a 10–15 second screen capture of the globe for social posts (see `social.md`).
 12. [ ] Make sure `hello@ethfi.xyz` receives mail and you can reply from it.
 

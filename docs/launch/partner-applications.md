@@ -7,10 +7,19 @@
 - When approved, paste the tracking link into `affiliateUrl` in `src/data/affiliates.ts` and check that the `terms` line on /how-we-earn still matches how the programme pays.
 - Keep the exchange geo-gate in place (exchange links hidden in the UK and other restricted regions) and mention it on exchange applications.
 
-## Order to apply
-1. **Koinly**, **CoinTracker** (now, before January: US tax season runs January to April)
-2. **Trezor**, **Ledger**
-3. **Coinbase**, **Kraken**
+## Order to apply, and where (checked December 10, 2026)
+Terms below come from each company's own pages where possible. Confirm them in the programme's terms before accepting: they change.
+
+| # | Programme | Where to apply | What we found |
+|---|---|---|---|
+| 1 | **Koinly** | Sign in to a Koinly account (made with the role email), then Affiliate in the app; overview at koinly.io/affiliate | 20% commission on reports bought through your link. Not for friends-and-family cashback. |
+| 1 | **CoinTracker** | Through the Impact network (search "CoinTracker" in Impact's marketplace). The in-app referral programme (via Cello) is for individuals and is not the right fit | Terms vary by network; check in Impact. |
+| 2 | **Trezor** | partners.trezor.io (linked from trezor.io/affiliate) | Up to 15% of the net order (excluding VAT and shipping), 30-day window, paid monthly in euros by wire or in BTC. |
+| 2 | **Ledger** | affiliate.ledger.com (short form plus identity check) | About 10% base; check the cookie window in their terms, as sources disagree. |
+| 3 | **Coinbase** | coinbase.com/affiliates, "Become an affiliate", which leads to Impact. Only ever enter details on coinbase.com or impact.com | Impact reviews by hand, usually in a few business days. |
+| 3 | **Kraken** | kraken.com/affiliate, choose the media and affiliate track (via Impact), not the creator track | Kraken pre-approves sites and declines inactive ones, so apply after the site has some traffic. Rates negotiated per partner. |
+
+Tip: Coinbase, Kraken and CoinTracker all run through Impact, so one Impact account (as Dinosaur Dog, LLC) covers three of them.
 
 ---
 
@@ -19,7 +28,7 @@
 **Website:** https://ethfi.xyz
 
 **Site description (short):**
-> ethfi.xyz is an independent, plain-English guide to Ethereum for newcomers and everyday holders. It shows live network conditions and what it costs to send in dollars, compares staking options with a one-sentence risk for each, and walks first-time buyers through a six-step pre-flight checklist with seven short guides. Operated by Dinosaur Dog, LLC, an early member of the Enterprise Ethereum Alliance (2017). Not affiliated with ether.fi.
+> ethfi.xyz is an independent, plain-English guide to Ethereum for newcomers and everyday holders. It shows live network conditions and what it costs to send in dollars, tracks the staking entry queue from the beacon chain, explains each staking token in plain words and compares their yields with a one-sentence risk for each, and walks first-time buyers through a six-step pre-flight checklist with twelve short guides. Free tools include a gas tracker, an ETH/gwei/wei converter and fee calculator, and an embeddable gas widget. Operated by Dinosaur Dog, LLC, an early member of the Enterprise Ethereum Alliance (2017). Not affiliated with ether.fi.
 
 **Audience:**
 > People who are new to Ethereum or about to make their first purchase, and existing holders who want plain answers about fees, staking and security. Mostly English-speaking, with a focus on the US for tax content. The site is educational and conservative in tone: no price predictions, no trading signals, no "guaranteed" yields.
@@ -27,8 +36,9 @@
 **Promotional methods:**
 > - A comparison page (/wallets) and in-context links within relevant guides
 > - A six-step pre-flight checklist on the home page, where each step links to a guide and, where relevant, to labelled partners
-> - Seven evergreen guides (exchanges, hardware wallets, recovery phrase, scams, staking, US taxes, Ethereum basics)
-> - A weekly "network weather" email (opt-in, double opt-in, being built), which may include one labelled partner mention
+> - Twelve evergreen guides (exchanges, hardware wallets, recovery phrase, scams, staking, US taxes, Ethereum basics, gas fees, layer 2s, token approvals, a first transaction, ETFs vs holding ETH)
+> - Free tools that bring search traffic: live gas tracker, unit converter and fee calculator, staking queue, staking tokens explainer
+> - A weekly "network weather" report on the site and by RSS, and as an opt-in email (double opt-in) once email is switched on; it may include one labelled partner mention
 > - A free embeddable gas widget that links back to the site (no partner links in the widget)
 >
 > We don't use paid search on brand terms, coupon or cashback sites, pop-ups, email to non-subscribers, incentivised clicks or social spam.

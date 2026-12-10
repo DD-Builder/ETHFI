@@ -67,7 +67,7 @@ ethereum.org is maintained in a public GitHub repository and accepts additions t
 > Adds ethfi.xyz to [page / list name].
 >
 > ### About the site
-> ethfi.xyz is an independent, plain-English view of Ethereum for newcomers: live base fee with dollar costs for common actions, network load, ETH price, staking and restaking yields each with a one-sentence risk, a six-step pre-flight checklist for first-time buyers (hardware wallet, recovery phrase offline, scam tells, taxes), and seven short guides. A free embeddable gas widget is at https://ethfi.xyz/widget.
+> ethfi.xyz is an independent, plain-English view of Ethereum for newcomers: live base fee with dollar costs for common actions, network load, ETH price, staking and restaking yields each with a one-sentence risk, a six-step pre-flight checklist for first-time buyers (hardware wallet, recovery phrase offline, scam tells, taxes), a live staking queue, and twelve short guides. A free embeddable gas widget is at https://ethfi.xyz/widget.
 >
 > ### Relevant criteria
 > - No wallet connection, no signatures, no cookies, no ads. The site never asks for a recovery phrase.

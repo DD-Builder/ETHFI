@@ -17,7 +17,7 @@
 > - An ATIS-style conditions line: edition letter per block, base fee, load, ETH price, and CAVU / FAIR / MARGINAL
 > - "Is now a good time to send?" with dollar costs for common actions
 > - Staking and restaking yields side by side, each with a one-sentence risk, plus an "if I stake N ETH" calculator
-> - A six-step pre-flight checklist and seven short guides (recovery phrase, scams, hardware wallets, staking, US taxes)
+> - A six-step pre-flight checklist and twelve short guides (recovery phrase, scams, hardware wallets, staking, US taxes, gas, layer 2s and more), plus a live staking queue and a plain-English explainer of stETH, rETH, weETH and the rest
 > - A free gas widget anyone can embed
 >
 > Data: a public Ethereum node, CoinGecko and DefiLlama, each number with its source and age. No wallet connect, no cookies, no ads. Disclosure: it's my site, and some hardware-wallet and tax-software links are labelled partner links; all are listed on /how-we-earn. Not affiliated with ether.fi.
