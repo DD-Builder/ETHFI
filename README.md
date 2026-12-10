@@ -45,7 +45,21 @@ The site names only the operating company. Keep every account and public record 
 3. Copy the API key into the `BUTTONDOWN_API_KEY` secret and redeploy.
 4. Until the key is set, the signup forms show "Email updates open soon". Nothing breaks.
 
-Phase 2 (when the list has subscribers): a small scheduled Worker sends the weekly email and gas-low alerts through Buttondown. Once the list is big enough, one clearly labelled sponsor per email.
+### 4b. Weekly "network weather" Worker (`workers/weather/`)
+A small scheduled Worker records gas and load every 15 minutes, writes a weekly report every Monday at 13:07 UTC, and can email it and post it to Bluesky. Every outbound channel starts **off**.
+
+1. **Create the store:** Cloudflare → Storage & Databases → KV → Create namespace `ethfi-weather`. Copy its ID into `workers/weather/wrangler.toml` (replace `REPLACE_WITH_KV_NAMESPACE_ID`), commit, push.
+2. **Deploy the Worker:** Workers & Pages → Create → Import a repository → this repo, **root directory `workers/weather`**. The cron schedules come from `wrangler.toml`.
+3. **Let the site read it:** Pages project → Settings → Bindings → add KV namespace, variable name **`WEATHER`**, namespace `ethfi-weather`. Redeploy the site. `/weather` and `/feed/weather` show reports once the first Monday has passed (a report needs at least 12 samples).
+4. **Secrets** (Worker → Settings → Variables and Secrets, type *Secret*): `ADMIN_TOKEN` (any long random string), and when ready `BUTTONDOWN_API_KEY`, `BLUESKY_HANDLE`, `BLUESKY_APP_PASSWORD` (an *app password* from Bluesky settings, not the account password).
+5. **Preview before anything sends:** `curl -H "Authorization: Bearer <ADMIN_TOKEN>" https://ethfi-weather.<your-subdomain>.workers.dev/preview` returns this week's subject, email text and post text. It never sends.
+6. **Turn channels on gradually** (plain variables in `wrangler.toml` or the dashboard):
+   - `EMAIL_MODE`: `off` → `draft` (creates a Buttondown draft you review and send by hand) → `send`.
+   - `SOCIAL_MODE`: `off` → `send` (one Bluesky post per week).
+   - `ALERT_MODE`: `off` → `send` (a "gas is unusually low" email, at most once a week).
+   Each week's email and post is recorded in KV, so a re-run never sends twice.
+
+Once the list is big enough: one clearly labelled sponsor per email, never more.
 
 ### 5. Contact address
 **Email → Email Routing:** create `hello@ethfi.xyz` and forward it to your inbox. It's used on About, Privacy, Domain and the widget page.
@@ -75,6 +89,7 @@ The build sandbox couldn't reach these APIs, so the code follows their documente
 - `https://ethfi.xyz/api/chain`: should show `"status":"ok"` and a block number.
 - `https://ethfi.xyz/api/price`: ETH price from CoinGecko.
 - `https://ethfi.xyz/api/yields`: staking pools from DefiLlama (`yields.llama.fi/pools`). If it says unavailable, check whether DefiLlama moved the endpoint and update `YIELDS_URL` in `src/lib/yields.ts`. Pools are matched by token symbol plus a loose project-name pattern, so renamed slugs usually still match.
+- Or run all checks at once: `node scripts/check-live.mjs https://ethfi.xyz` (read-only; checks the APIs, security headers, sitemap, feeds and the HTTPS redirect).
 - Sign up with your own email and confirm that Buttondown sends the confirmation. If Buttondown rejects the request, check its API docs for the subscriber field name (`email_address`) in `src/lib/subscribe.ts`.
 
 ---
