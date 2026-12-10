@@ -85,6 +85,6 @@ export function collectingHtml(samples: Sample[], beacon: BeaconSample[], need =
 /** /staking-queue history: a table once there are 3 or more days, else a short note. */
 export function queueHistoryHtml(rows: string, dayCount: number, since: string): string {
   if (dayCount < 3)
-    return `<p class="qnote">Day ${dayCount} of 14. Readings started ${esc(since)}; a daily table appears here from day 3.</p>`;
+    return `<p class="qnote">Two-week history: day ${dayCount} of 14. Readings started ${esc(since)}; a daily table appears here from day 3.</p>`;
   return `<div class="card tablebox" style="margin-top:14px"><table class="data"><thead><tr><th scope="col">Day (UTC)</th><th scope="col">ETH waiting</th><th scope="col">Deposits</th><th scope="col">Est. wait</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }

@@ -40,7 +40,7 @@ describe("history helpers", () => {
     expect(html).toContain("397,633 ETH");
   });
   it("hides the queue table until day 3", () => {
-    expect(queueHistoryHtml("<tr></tr>", 1, "December 10, 2026")).toContain("Day 1 of 14");
+    expect(queueHistoryHtml("<tr></tr>", 1, "December 10, 2026")).toContain("day 1 of 14");
     expect(queueHistoryHtml("<tr><td>x</td></tr>", 3, "December 10, 2026")).toContain("<table");
   });
 });
