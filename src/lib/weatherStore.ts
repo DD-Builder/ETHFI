@@ -1,5 +1,5 @@
 /** Cloudflare KV storage for weather samples and weekly reports. */
-import type { Report, Sample } from "./weather";
+import type { BeaconSample, Report, Sample } from "./weather";
 import { DAY } from "./weather";
 
 /** The subset of KVNamespace we use (lets tests pass an in-memory map). */
@@ -19,22 +19,32 @@ async function getJson<T>(kv: KV, key: string, fallback: T): Promise<T> {
   }
 }
 
-/** Append one sample to that day's list. Samples expire after 60 days. */
-export async function appendSample(kv: KV, s: Sample): Promise<void> {
-  const key = dayKey(s[0]);
-  const list = await getJson<Sample[]>(kv, key, []);
-  if (list.length && list.at(-1)![0] >= s[0]) return; // already recorded
-  list.push(s);
+type Row = [number, ...unknown[]];
+const keyFor = (prefix: string, sec: number) => prefix + ":" + new Date(sec * 1000).toISOString().slice(0, 10);
+
+/** Append one row to that day's list under `prefix`. Rows expire after 60 days. */
+async function appendRow<T extends Row>(kv: KV, prefix: string, row: T): Promise<void> {
+  const key = keyFor(prefix, row[0]);
+  const list = await getJson<T[]>(kv, key, []);
+  if (list.length && list.at(-1)![0] >= row[0]) return; // already recorded
+  list.push(row);
   await kv.put(key, JSON.stringify(list), { expirationTtl: 60 * DAY });
 }
 
-/** All samples between two times (unix seconds), oldest first. */
-export async function readSamples(kv: KV, fromSec: number, toSec: number): Promise<Sample[]> {
+async function readRows<T extends Row>(kv: KV, prefix: string, fromSec: number, toSec: number): Promise<T[]> {
   const keys: string[] = [];
-  for (let t = Math.floor(fromSec / DAY) * DAY; t <= toSec; t += DAY) keys.push(dayKey(t));
-  const lists = await Promise.all(keys.map((k) => getJson<Sample[]>(kv, k, [])));
+  for (let t = Math.floor(fromSec / DAY) * DAY; t <= toSec; t += DAY) keys.push(keyFor(prefix, t));
+  const lists = await Promise.all(keys.map((k) => getJson<T[]>(kv, k, [])));
   return lists.flat().filter(([t]) => t >= fromSec && t <= toSec).sort((a, b) => a[0] - b[0]);
 }
+
+/** Gas samples (every 15 minutes). */
+export const appendSample = (kv: KV, s: Sample) => appendRow(kv, "s", s);
+export const readSamples = (kv: KV, fromSec: number, toSec: number) => readRows<Sample>(kv, "s", fromSec, toSec);
+
+/** Beacon chain samples (hourly). */
+export const appendBeacon = (kv: KV, b: BeaconSample) => appendRow(kv, "b", b);
+export const readBeacon = (kv: KV, fromSec: number, toSec: number) => readRows<BeaconSample>(kv, "b", fromSec, toSec);
 
 export async function saveReport(kv: KV, r: Report): Promise<void> {
   await kv.put(`report:${r.week}`, JSON.stringify(r));

@@ -5,8 +5,9 @@
 import { getChain } from "./chain";
 import { getPrice } from "./price";
 import { getYields } from "./yields";
-import { alertEmail, emailMarkdown, emailSubject, isoWeek, postText, previousWeek, shouldAlert, summarize, DAY, type Report, type Sample } from "./weather";
-import { appendSample, getFlag, readSamples, saveReport, setFlag, type KV } from "./weatherStore";
+import { getBeacon } from "./beacon";
+import { alertEmail, emailMarkdown, emailSubject, isoWeek, postText, previousWeek, shouldAlert, summarize, DAY, type BeaconSample, type Report, type Sample } from "./weather";
+import { appendBeacon, appendSample, getFlag, readBeacon, readSamples, saveReport, setFlag, type KV } from "./weatherStore";
 import { blueskyPost, buttondownEmail, parseEmailMode, parseSocialMode } from "./deliver";
 import type { Fetch } from "./types";
 
@@ -50,13 +51,22 @@ export interface JobLog { job: string; actions: string[] }
 /** Every 15 minutes: record conditions, maybe send a gas-low alert. */
 export async function runSample(env: WeatherEnv, fetchFn: Fetch, now = new Date()): Promise<JobLog> {
   const log: JobLog = { job: "sample", actions: [] };
+  const t = Math.floor(now.getTime() / 1000);
+  // Once an hour (the run in the first quarter of the hour): beacon chain health.
+  if (now.getUTCMinutes() < 15) {
+    const b = await getBeacon(fetchFn);
+    if (b.status === "ok") {
+      const bs: BeaconSample = [t, b.data.finalityLag, +b.data.entryQueueEth.toFixed(1), b.data.entryQueueCount, b.data.churnEthPerEpoch];
+      await appendBeacon(env.WEATHER, bs);
+      log.actions.push(`beacon: lag ${bs[1]}, queue ${bs[2]} ETH`);
+    } else log.actions.push("beacon unavailable");
+  }
   const [chain, price] = await Promise.all([getChain(fetchFn), getPrice(fetchFn)]);
   if (chain.status !== "ok") {
     log.actions.push("chain unavailable; skipped");
     return log;
   }
-  const t = Math.floor(now.getTime() / 1000);
-  const s: Sample = [t, +chain.data.baseFeeGwei.toFixed(4), +chain.data.gasUsedRatio.toFixed(3), price.status === "ok" ? price.data.usd : null];
+  const s: Sample = [t, +chain.data.baseFeeGwei.toFixed(4), +chain.data.gasUsedRatio.toFixed(3), price.status === "ok" ? price.data.usd : null, chain.data.blobs];
   await appendSample(env.WEATHER, s);
   log.actions.push(`sampled ${s[1]} gwei`);
 
@@ -74,8 +84,9 @@ export async function runSample(env: WeatherEnv, fetchFn: Fetch, now = new Date(
 export async function buildWeekly(env: WeatherEnv, fetchFn: Fetch, now = new Date()): Promise<Report | null> {
   const range = previousWeek(now);
   const s0 = range.start.getTime() / 1000, s1 = range.end.getTime() / 1000;
-  const [samples, yields] = await Promise.all([readSamples(env.WEATHER, s0, s1), getYields(fetchFn)]);
+  const [samples, beacon, yields] = await Promise.all([readSamples(env.WEATHER, s0, s1), readBeacon(env.WEATHER, s0, s1), getYields(fetchFn)]);
   return summarize(samples, range, {
+    beacon,
     yields: yields.status === "ok" ? yields.data : null,
     guide: guideFor(range.id, now),
     now,

@@ -3,8 +3,8 @@ import { liveValues, embedJson } from "../src/lib/liveValues";
 import { costRows, yieldRows } from "../src/lib/render";
 import { verdict } from "../src/lib/gas";
 import type { Result } from "../src/lib/types";
-import { listReports, type KV } from "../src/lib/weatherStore";
-import { reportHtml } from "../src/lib/weather";
+import { listReports, readBeacon, readSamples, type KV } from "../src/lib/weatherStore";
+import { DAY, isoWeek, reportHtml, summarize, type Report } from "../src/lib/weather";
 
 /** Pages whose HTML gets live numbers written in at the edge, so crawlers and link previews see them. */
 const LIVE = new Set(["/", "/index", "/gas", "/yields", "/embed/gas"]);
@@ -56,11 +56,20 @@ export const onRequest: PagesFunction<{ WEATHER?: KV }> = async (ctx) => {
   }
 };
 
-/** /weather: write the latest reports into the page (no client JS needed). */
+/** The current week, summarized from samples so far (null until there are a few hours of data). */
+async function thisWeek(kv: KV, now = new Date()): Promise<Report | null> {
+  const { id, monday } = isoWeek(now);
+  const s0 = monday.getTime() / 1000, s1 = s0 + 7 * DAY;
+  const [samples, beacon] = await Promise.all([readSamples(kv, s0, s1), readBeacon(kv, s0, s1)]);
+  return summarize(samples, { id, start: monday, end: new Date(s1 * 1000) }, { beacon, partial: true, now });
+}
+
+/** /weather: this week so far, then past reports (no client JS needed). */
 async function withWeather(res: Response, kv: KV): Promise<Response> {
   try {
-    const reports = await within(listReports(kv, 12), 1500);
-    if (!reports || !reports.length) return res;
+    const got = await within(Promise.all([thisWeek(kv), listReports(kv, 12)]), 2000);
+    const reports = got ? [...(got[0] ? [got[0]] : []), ...got[1]] : [];
+    if (!reports.length) return res;
     const html = reports.map(reportHtml).join("");
     const out = new HTMLRewriter().on('[data-live-html="weather"]', { element: (el) => { el.setInnerContent(html, { html: true }); } }).transform(res);
     const h = new Headers(out.headers);

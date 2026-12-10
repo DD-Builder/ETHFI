@@ -6,9 +6,16 @@
 import { THRESHOLDS, costUsd } from "./gas";
 import { fmtGwei, fmtUsd } from "./format";
 import type { YieldRow } from "./yields";
+import { queueDays } from "./beacon";
 
-/** [unix seconds, base fee gwei, block load 0..1, ETH price USD or null] */
-export type Sample = [number, number, number, number | null];
+/** [unix seconds, base fee gwei, block load 0..1, ETH price USD or null, blobs in the block (newer samples)] */
+export type Sample = [number, number, number, number | null, number?];
+
+/** Hourly beacon chain reading: [unix seconds, finality lag in epochs, entry queue ETH, entry queue deposits, churn ETH/epoch] */
+export type BeaconSample = [number, number, number, number, number];
+
+/** Finality more than this many epochs behind the head counts as delayed (2 is normal). */
+export const FINALITY_OK_LAG = 3;
 
 export interface Report {
   week: string; // ISO week id, e.g. "2026-W50"
@@ -24,6 +31,19 @@ export interface Report {
   sendUsd: { min: number; max: number } | null;
   price: { start: number; end: number; changePct: number } | null;
   yields: { name: string; symbol: string; apy: number; kind: string }[] | null;
+  /** Blobs per block (layer-2 data posted to mainnet). Missing on older reports. */
+  blobs?: { avg: number; max: number } | null;
+  /** Beacon chain health from hourly checks. Missing on older reports. */
+  beacon?: {
+    checks: number;
+    delayed: number;
+    worstLag: number;
+    queueStartEth: number;
+    queueEndEth: number;
+    queueDays: number | null;
+  } | null;
+  /** True for the in-progress "this week so far" summary. */
+  partial?: boolean;
   guide: { href: string; title: string } | null;
   generatedAt: string;
 }
@@ -72,7 +92,7 @@ export function headlineFor(levels: Report["levels"]): string {
 export function summarize(
   all: Sample[],
   range: { id: string; start: Date; end: Date },
-  extras: { yields?: YieldRow[] | null; guide?: { href: string; title: string } | null; now?: Date } = {},
+  extras: { yields?: YieldRow[] | null; guide?: { href: string; title: string } | null; now?: Date; beacon?: BeaconSample[]; partial?: boolean } = {},
 ): Report | null {
   const s0 = range.start.getTime() / 1000, s1 = range.end.getTime() / 1000;
   const samples = all.filter(([t, g, r]) => t >= s0 && t < s1 && Number.isFinite(g) && g >= 0 && Number.isFinite(r)).sort((a, b) => a[0] - b[0]);
@@ -104,6 +124,21 @@ export function summarize(
   const sendCosts = priced.map((x) => costUsd(21000, x[1], x[3]!));
   const sendUsd = sendCosts.length ? { min: Math.min(...sendCosts), max: Math.max(...sendCosts) } : null;
 
+  const blobbed = samples.filter((x) => typeof x[4] === "number" && x[4]! >= 0).map((x) => x[4]!);
+  const blobs = blobbed.length >= 12 ? { avg: blobbed.reduce((a, b) => a + b, 0) / blobbed.length, max: Math.max(...blobbed) } : null;
+
+  const bs = (extras.beacon ?? []).filter(([t, lag, q]) => t >= s0 && t < s1 && Number.isFinite(lag) && Number.isFinite(q)).sort((a, b) => a[0] - b[0]);
+  const beacon = bs.length >= 3
+    ? {
+        checks: bs.length,
+        delayed: bs.filter((b) => b[1] > FINALITY_OK_LAG).length,
+        worstLag: Math.max(...bs.map((b) => b[1])),
+        queueStartEth: bs[0][2],
+        queueEndEth: bs.at(-1)![2],
+        queueDays: queueDays(bs.at(-1)![2], bs.at(-1)![4]),
+      }
+    : null;
+
   return {
     week: range.id,
     start: range.start.toISOString(),
@@ -119,12 +154,16 @@ export function summarize(
     price,
     yields: extras.yields ? extras.yields.slice(0, 3).map((y) => ({ name: y.name, symbol: y.symbol, apy: y.apy, kind: y.kind })) : null,
     guide: extras.guide ?? null,
+    blobs,
+    beacon,
+    ...(extras.partial ? { partial: true } : {}),
     generatedAt: (extras.now ?? new Date()).toISOString(),
   };
 }
 
 // ---------- wording ----------
 
+const eth = (n: number) => Math.round(n).toLocaleString("en-US");
 const hh = (h: number) => `${String(h).padStart(2, "0")}:00 UTC`;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const day = (t: number) => new Date(t * 1000).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
@@ -141,6 +180,15 @@ export function lines(r: Report): string[] {
   if (r.sendUsd) out.push(`Sending ETH cost between ${fmtUsd(r.sendUsd.min)} and ${fmtUsd(r.sendUsd.max)}.`);
   out.push(`Blocks were ${pct(r.avgLoad)} full on average.`);
   if (r.price) out.push(`ETH went from ${fmtUsd(r.price.start)} to ${fmtUsd(r.price.end)} (${r.price.changePct >= 0 ? "+" : ""}${r.price.changePct.toFixed(1)}%).`);
+  if (r.blobs) out.push(`Layer 2 traffic: blocks carried ${r.blobs.avg.toFixed(1)} blobs on average (busiest block: ${r.blobs.max}).`);
+  if (r.beacon) {
+    const b = r.beacon;
+    out.push(b.delayed === 0
+      ? `Finality: normal in all ${b.checks} hourly checks.`
+      : `Finality: delayed in ${b.delayed} of ${b.checks} hourly checks (at worst ${b.worstLag} epochs behind).`);
+    const days = b.queueDays !== null ? `, roughly ${b.queueDays < 1 ? "under a day" : `${Math.round(b.queueDays)} day${Math.round(b.queueDays) === 1 ? "" : "s"}`} to clear at the protocol's maximum pace` : "";
+    out.push(`Staking entry queue: about ${eth(b.queueEndEth)} ETH waiting (${eth(b.queueStartEth)} at the start)${days}.`);
+  }
   return out;
 }
 
@@ -174,6 +222,7 @@ export function postText(r: Report, site = "https://ethfi.xyz"): string {
   ];
   if (r.cheapestHourUtc !== null) bits.push(`Cheapest around ${hh(r.cheapestHourUtc)}.`);
   if (r.price) bits.push(`ETH ${r.price.changePct >= 0 ? "+" : ""}${r.price.changePct.toFixed(1)}%.`);
+  if (r.beacon) bits.push(`Staking queue ~${eth(r.beacon.queueEndEth)} ETH.`);
   bits.push(`${site.replace(/^https?:\/\//, "")}/weather`);
   let text = bits.join(" ");
   while (text.length > 280 && bits.length > 3) {
@@ -196,7 +245,7 @@ export function reportHtml(r: Report): string {
     .map((k) => `<span style="flex:${r.levels[k]};background:var(--${k === "cavu" ? "mint" : k === "fair" ? "amber" : "coral"})"></span>`)
     .join("");
   return `<article class="card panel wx" id="${esc(r.week)}">
-<span class="lbl">${esc(r.week)} · ${esc(weekLabel(r))}</span>
+<span class="lbl">${r.partial ? "This week so far · updated every 15 minutes" : `${esc(r.week)} · ${esc(weekLabel(r))}`}</span>
 <h2 style="font-size:28px;margin:8px 0 12px">${esc(r.headline)}.</h2>
 <div class="wxbar" role="img" aria-label="Share of time: CAVU ${pct(r.levels.cavu)}, fair ${pct(r.levels.fair)}, marginal ${pct(r.levels.marginal)}">${bar}</div>
 <ul style="margin-top:14px;padding-left:1.2em;display:grid;gap:4px">${lines(r).map((l) => `<li>${esc(l)}</li>`).join("")}</ul>

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { liveValues, embedJson } from "../../src/lib/liveValues";
 
 const chain = { status: "ok" as const, source: "x", updatedAt: "2026-01-01T00:00:00Z",
-  data: { blockNumber: 27, baseFeeGwei: 0.5, gasUsedRatio: 0.5, txCount: 100, timestamp: 0, priorityGwei: { slow: 0, standard: 0, fast: 0 } } };
+  data: { blockNumber: 27, baseFeeGwei: 0.5, gasUsedRatio: 0.5, txCount: 100, blobs: 3, timestamp: 0, priorityGwei: { slow: 0, standard: 0, fast: 0 } } };
 const price = { status: "ok" as const, source: "y", updatedAt: "2026-01-01T00:00:00Z", data: { usd: 3000, change24h: 1.5 } };
 
 describe("liveValues", () => {

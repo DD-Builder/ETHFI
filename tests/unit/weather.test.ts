@@ -4,6 +4,18 @@ import { appendSample, readSamples, listReports, type KV } from "../../src/lib/w
 import { linkFacet, parseEmailMode } from "../../src/lib/deliver";
 import { runSample, runWeekly, guideFor } from "../../src/lib/weatherJobs";
 import { fakeFetch, rpcOk } from "./helpers";
+import { sumPendingDeposits, getBeacon, queueDays } from "../../src/lib/beacon";
+import { readBeacon } from "../../src/lib/weatherStore";
+import type { BeaconSample } from "../../src/lib/weather";
+
+/** Minimal Beacon API responses (shapes match a real node, checked 2026-12-10). */
+function beaconOk(url: string) {
+  if (url.endsWith("/finality_checkpoints")) return { data: { finalized: { epoch: "495031" } } };
+  if (url.endsWith("/headers/head")) return { data: { header: { message: { slot: String(495033 * 32 + 5) } } } };
+  if (url.endsWith("/config/spec")) return { data: { MAX_PER_EPOCH_ACTIVATION_EXIT_CHURN_LIMIT: "256000000000" } };
+  if (url.endsWith("/pending_deposits")) return { version: "fulu", data: [{ amount: "32000000000" }, { amount: "1000000000000" }] };
+  throw new Error("unexpected " + url);
+}
 
 class MemKV implements KV {
   m = new Map<string, string>();
@@ -121,6 +133,7 @@ describe("jobs", () => {
       if (url.includes("buttondown")) return new Response("{}", { status: 201 });
       if (url.includes("createSession")) return { accessJwt: "jwt", did: "did:plc:x" };
       if (url.includes("createRecord")) return { uri: "at://x" };
+      if (url.includes("beacon-api")) return beaconOk(url);
       return rpcOk(url, body);
     });
 
@@ -128,7 +141,7 @@ describe("jobs", () => {
     const kv = new MemKV();
     const calls: string[] = [];
     const log = await runSample({ WEATHER: kv }, upstream(calls), new Date("2026-12-10T12:00:00Z"));
-    expect(log.actions[0]).toMatch(/sampled/);
+    expect(log.actions.some((a) => /sampled/.test(a))).toBe(true);
     const s = await readSamples(kv, MON, MON + 7 * DAY);
     expect(s).toHaveLength(1);
     expect(s[0][1]).toBeCloseTo(10);
@@ -156,5 +169,65 @@ describe("jobs", () => {
     const second = await runWeekly(env, upstream(calls), now);
     expect(second.actions).toEqual(["saved 2026-W50"]);
     expect(calls.filter((c) => c.includes("buttondown"))).toHaveLength(1);
+  });
+});
+
+describe("beacon chain", () => {
+  it("sums pending deposits without full parsing", () => {
+    expect(sumPendingDeposits('{"data":[{"pubkey":"0x1","amount":"32000000000"},{"amount": "1500000000"}]}')).toEqual({ eth: 33.5, count: 2 });
+    expect(sumPendingDeposits('{"data":[]}')).toEqual({ eth: 0, count: 0 });
+    expect(() => sumPendingDeposits("<html>")).toThrow();
+  });
+  it("reads finality lag, queue and churn from the public Beacon API", async () => {
+    const b = await getBeacon(fakeFetch((url) => beaconOk(url)));
+    expect(b.status).toBe("ok");
+    if (b.status !== "ok") return;
+    expect(b.data.finalityLag).toBe(2);
+    expect(b.data.entryQueueEth).toBe(1032);
+    expect(b.data.entryQueueCount).toBe(2);
+    expect(b.data.churnEthPerEpoch).toBe(256);
+  });
+  it("is unavailable when the node fails", async () => {
+    expect((await getBeacon(fakeFetch(() => new Response("no", { status: 503 })))).status).toBe("unavailable");
+  });
+  it("estimates queue days at the maximum pace", () => {
+    expect(queueDays(256 * 225, 256)).toBeCloseTo(1, 5); // 225 epochs × 6.4 min = 1 day
+    expect(queueDays(100, 0)).toBeNull();
+  });
+  it("samples the beacon chain once an hour", async () => {
+    const kv = new MemKV();
+    const f = fakeFetch((url, body) => (url.includes("beacon-api") ? beaconOk(url) : url.includes("coingecko") ? { ethereum: { usd: 3000 } } : rpcOk(url, body)));
+    await runSample({ WEATHER: kv }, f, new Date((MON + 3600 + 60) * 1000)); // :01, top of hour
+    await runSample({ WEATHER: kv }, f, new Date((MON + 3600 + 30 * 60) * 1000)); // :30, not
+    const bs = await readBeacon(kv, MON, MON + DAY);
+    expect(bs).toHaveLength(1);
+    expect(bs[0].slice(1)).toEqual([2, 1032, 2, 256]);
+  });
+  it("adds blobs, finality and the entry queue to the weekly report", () => {
+    const samples = week().map((s, i): Sample => [s[0], s[1], s[2], s[3], i % 7]);
+    const beacon: BeaconSample[] = [];
+    for (let t = MON; t < MON + 7 * DAY; t += 3600) beacon.push([t, t === MON + 50 * 3600 ? 6 : 2, 400000 - (t - MON) / 3600 * 100, 4000, 256]);
+    const r = summarize(samples, previousWeek(new Date((MON + 7 * DAY + 100) * 1000)), { beacon })!;
+    expect(r.blobs!.max).toBe(6);
+    expect(r.blobs!.avg).toBeGreaterThan(2.9);
+    expect(r.beacon!.checks).toBe(168);
+    expect(r.beacon!.delayed).toBe(1);
+    expect(r.beacon!.worstLag).toBe(6);
+    expect(r.beacon!.queueStartEth).toBe(400000);
+    const md = emailMarkdown(r);
+    expect(md).toContain("blobs on average (busiest block: 6)");
+    expect(md).toContain("Finality: delayed in 1 of 168 hourly checks (at worst 6 epochs behind)");
+    expect(md).toMatch(/Staking entry queue: about 383,300 ETH waiting \(400,000 at the start\), roughly 7 days/);
+    expect(postText(r).length).toBeLessThanOrEqual(280);
+  });
+  it("keeps old reports (no blobs or beacon) rendering", () => {
+    const r = summarize(week(), previousWeek(new Date((MON + 7 * DAY + 100) * 1000)))!;
+    expect(r.blobs).toBeNull();
+    expect(r.beacon).toBeNull();
+    expect(reportHtml(r)).not.toContain("Finality");
+  });
+  it("labels the in-progress week", () => {
+    const r = summarize(week(), { id: "2026-W50", start: new Date(MON * 1000), end: new Date((MON + 7 * DAY) * 1000) }, { partial: true })!;
+    expect(reportHtml(r)).toContain("This week so far");
   });
 });

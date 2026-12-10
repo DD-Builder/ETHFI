@@ -20,6 +20,8 @@ export interface Chain {
   baseFeeGwei: number;
   gasUsedRatio: number;
   txCount: number;
+  /** Blobs in the block (layer-2 data); 0 if the field is missing. */
+  blobs: number;
   timestamp: number;
   priorityGwei: { slow: number; standard: number; fast: number };
 }
@@ -29,6 +31,8 @@ const hex = (v: unknown): number => {
   return parseInt(v, 16);
 };
 const gwei = (wei: number) => wei / 1e9;
+/** Gas per blob (EIP-4844): 2**17. */
+const BLOB_GAS = 131_072;
 
 async function rpc(fetchFn: Fetch, url: string, method: string, params: unknown[]): Promise<any> {
   const body = await fetchJson(fetchFn, url, {
@@ -60,6 +64,7 @@ export async function readChain(fetchFn: Fetch, url: string): Promise<Chain> {
     baseFeeGwei: gwei(hex(block.baseFeePerGas)),
     gasUsedRatio: gasLimit ? hex(block.gasUsed) / gasLimit : 0,
     txCount: Array.isArray(block.transactions) ? block.transactions.length : 0,
+    blobs: block.blobGasUsed ? Math.round(hex(block.blobGasUsed) / BLOB_GAS) : 0,
     timestamp: hex(block.timestamp),
     priorityGwei: { slow: col(0), standard: col(1), fast: col(2) },
   };

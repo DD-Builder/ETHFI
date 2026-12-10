@@ -2,22 +2,24 @@
 import Base from "../layouts/Base.astro";
 import Signup from "../components/Signup.astro";
 ---
-<Base image="/og/weather.png" title="Network weather — Ethereum, week by week" description="A weekly, plain-English summary of Ethereum conditions: how busy the network was, when fees were lowest, what sending cost, and staking rates.">
+<Base image="/og/weather.png" title="Network weather — Ethereum, week by week" description="A weekly, plain-English summary of Ethereum conditions: fees and when they were lowest, layer-2 blob traffic, beacon chain finality, the staking entry queue, and staking rates.">
   <link slot="head" rel="alternate" type="application/rss+xml" title="ethfi network weather" href="/feed/weather" />
   <div class="page-head narrow">
     <span class="lbl eyebrow">Network weather</span>
     <h1>The week, <b>in one look.</b></h1>
-    <p>Every Monday: how busy Ethereum was, when it was cheapest to send, and what staking paid. Measured every 15 minutes from the network itself.</p>
+    <p>Every Monday: how busy Ethereum was, when it was cheapest to send, how much layer-2 data landed, whether the beacon chain finalized normally, and how long the staking queue was. Measured from the network itself, with a running summary of this week as it happens.</p>
   </div>
   <div class="wxgrid">
     <div data-live-html="weather" class="wxlist">
-      <div class="card panel"><span class="lbl">First report</span><p style="margin-top:10px">Measurements are being collected. The first weekly report appears here on the Monday after a full week of data.</p></div>
+      <div class="card panel"><span class="lbl">First report</span><p style="margin-top:10px">Measurements are being collected. A summary of this week appears here after a few hours of data, and the first full report on the Monday after a full week.</p></div>
     </div>
     <aside class="card panel" style="align-self:start">
       <span class="lbl">Get it by email</span>
       <p style="margin:10px 0 14px;font-size:15px;color:var(--ink2)">The weekly report in your inbox, plus a heads-up when fees drop. Free.</p>
       <Signup cta="Send me the weekly weather" />
       <p class="small" style="margin-top:12px">Also as <a href="/feed/weather">RSS</a>. Right now: <a href="/gas">live gas</a>.</p>
+      <span class="lbl" style="display:block;margin-top:22px">How it's measured</span>
+      <p class="small" style="margin-top:8px">Fees, block load and blobs every 15 minutes from public Ethereum nodes. Finality and the staking entry queue hourly from a public beacon node, using the standard Beacon API. ETH price from public market data; staking rates from DefiLlama. Written up automatically from the numbers, the same way every week. No guesswork, no AI.</p>
     </aside>
   </div>
 </Base>
