@@ -1,8 +1,9 @@
-import { describe, it, expect } from "vitest";
-import { getChain, RPCS } from "../../src/lib/chain";
+import { describe, it, expect, beforeEach } from "vitest";
+import { getChain, RPCS, resetPreferred } from "../../src/lib/chain";
 import { fakeFetch, rpcOk } from "./helpers";
 
 describe("getChain", () => {
+  beforeEach(() => resetPreferred());
   it("parses hex fields from the primary RPC", async () => {
     const r = await getChain(fakeFetch(rpcOk));
     expect(r.status).toBe("ok");
@@ -36,5 +37,24 @@ describe("getChain", () => {
   it("is unavailable on non-JSON", async () => {
     const r = await getChain(fakeFetch(() => new Response("<html>", { status: 200 })));
     expect(r.status).toBe("unavailable");
+  });
+});
+
+describe("provider preference", () => {
+  beforeEach(() => resetPreferred());
+  it("tries the provider that last worked first, and sends a user agent", async () => {
+    const calls: string[] = [];
+    let ua = "";
+    const f = (async (input: any, init?: RequestInit) => {
+      const url = String(input); calls.push(url); ua = (init?.headers as any)["user-agent"];
+      if (url === RPCS[0].url) return new Response("blocked", { status: 403 });
+      const body = JSON.parse(String(init!.body));
+      return new Response(JSON.stringify(rpcOk(url, body)));
+    }) as typeof fetch;
+    expect((await getChain(f)).source).toBe(RPCS[1].name);
+    calls.length = 0;
+    expect((await getChain(f)).source).toBe(RPCS[1].name);
+    expect(calls.every((u) => u === RPCS[1].url)).toBe(true);
+    expect(ua).toContain("ethfi.xyz");
   });
 });

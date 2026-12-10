@@ -1,10 +1,19 @@
 import { fetchJson } from "./fetchJson";
 import { ok, unavailable, type Fetch, type Result } from "./types";
 
+/** Free, keyless public Ethereum RPCs, tried in order (the last one that worked goes first). */
 export const RPCS = [
   { url: "https://ethereum-rpc.publicnode.com", name: "PublicNode RPC" },
+  { url: "https://eth.drpc.org", name: "dRPC" },
+  { url: "https://1rpc.io/eth", name: "1RPC" },
+  { url: "https://eth.merkle.io", name: "Merkle RPC" },
+  { url: "https://mainnet.gateway.tenderly.co", name: "Tenderly gateway" },
   { url: "https://eth.llamarpc.com", name: "LlamaRPC" },
 ];
+
+/** Index of the provider that last answered, per worker instance. */
+let preferred = 0;
+export const resetPreferred = () => { preferred = 0; };
 
 export interface Chain {
   blockNumber: number;
@@ -24,9 +33,10 @@ const gwei = (wei: number) => wei / 1e9;
 async function rpc(fetchFn: Fetch, url: string, method: string, params: unknown[]): Promise<any> {
   const body = await fetchJson(fetchFn, url, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    // Workers send no User-Agent by default, and many providers' bot filters reject that.
+    headers: { "content-type": "application/json", "user-agent": "ethfi.xyz (+https://ethfi.xyz/about)" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-  });
+  }, 3000);
   const r = body as { result?: unknown; error?: unknown };
   if (!r || r.result === undefined || r.result === null) throw new Error(`rpc ${method} failed`);
   return r.result;
@@ -56,9 +66,12 @@ export async function readChain(fetchFn: Fetch, url: string): Promise<Chain> {
 }
 
 export async function getChain(fetchFn: Fetch): Promise<Result<Chain>> {
-  for (const { url, name } of RPCS) {
+  const order = [preferred, ...RPCS.keys()].filter((i, k, a) => a.indexOf(i) === k);
+  for (const i of order) {
     try {
-      return ok(await readChain(fetchFn, url), name);
+      const r = ok(await readChain(fetchFn, RPCS[i].url), RPCS[i].name);
+      preferred = i;
+      return r;
     } catch {
       /* try next provider */
     }
