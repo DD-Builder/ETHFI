@@ -125,15 +125,13 @@ not current membership unless the owner confirms it. Contact is a role address
 (e.g. hello@ethfi.xyz) via Cloudflare Email Routing.
 
 ### Owner decisions, 2026-12-09
-- **Anonymity:** the owner stays anonymous. No personal name, photo, bio, or
-  identifying personal history anywhere on the site. Credentials are stated at
-  company level only (EEA May 2017; consulting since 2017; clients in Japan,
-  Europe and the US; conference speaking; trading-systems work). Avoid details
-  that are searchable back to a person (event names, cities, client names).
-- **Disclosed interests:** people connected to the site own Coinbase shares, and
-  Consensys shares (with an employment tie there). Disclosed on
-  /how-we-earn, next to every Coinbase link or mention, and next to any future
-  MetaMask/Consensys mention.
+- **Anonymity:** no personal names, photos, bios, or identifying personal
+  history anywhere on the site or in this repository. Credentials are stated at
+  company level only. Avoid details that are searchable back to a person
+  (event names, cities, client names).
+- **Disclosed interests:** the site's own financial interests are disclosed on
+  /how-we-earn and next to every related link or mention. That page is the
+  single source of truth for them.
 
 ## Pages (v1)
 

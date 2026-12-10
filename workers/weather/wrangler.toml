@@ -1,0 +1,24 @@
+# ethfi-weather — scheduled Worker. Deploy from Cloudflare: Workers & Pages → Create →
+# Import a repository → this repo, root directory "workers/weather". See README "Weekly email".
+name = "ethfi-weather"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[triggers]
+crons = ["*/15 * * * *", "7 13 * * 1"]
+
+# Replace the id with the KV namespace you create (Storage & Databases → KV → "ethfi-weather").
+# The Pages project must bind the SAME namespace as WEATHER.
+[[kv_namespaces]]
+binding = "WEATHER"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+SITE_URL = "https://ethfi.xyz"
+EMAIL_MODE = "off"   # off → draft (owner reviews in Buttondown) → send
+ALERT_MODE = "off"   # off → send (at most one gas-low email a week)
+SOCIAL_MODE = "off"  # off → send (weekly Bluesky post)
+
+# Secrets (set in the dashboard, never here): BUTTONDOWN_API_KEY, BLUESKY_HANDLE,
+# BLUESKY_APP_PASSWORD, ADMIN_TOKEN

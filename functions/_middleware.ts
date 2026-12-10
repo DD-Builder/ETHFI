@@ -3,6 +3,8 @@ import { liveValues, embedJson } from "../src/lib/liveValues";
 import { costRows, yieldRows } from "../src/lib/render";
 import { verdict } from "../src/lib/gas";
 import type { Result } from "../src/lib/types";
+import { listReports, type KV } from "../src/lib/weatherStore";
+import { reportHtml } from "../src/lib/weather";
 
 /** Pages whose HTML gets live numbers written in at the edge, so crawlers and link previews see them. */
 const LIVE = new Set(["/", "/index", "/gas", "/yields", "/embed/gas"]);
@@ -11,10 +13,11 @@ const WITH_YIELDS = new Set(["/", "/index", "/yields"]);
 const within = <T,>(p: Promise<T>, ms: number): Promise<T | null> =>
   Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]).catch(() => null);
 
-export const onRequest: PagesFunction = async (ctx) => {
+export const onRequest: PagesFunction<{ WEATHER?: KV }> = async (ctx) => {
   const res = await ctx.next();
   const url = new URL(ctx.request.url);
   const path = url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
+  if (path === "/weather" && ctx.request.method === "GET" && ctx.env.WEATHER) return withWeather(res, ctx.env.WEATHER);
   if (ctx.request.method !== "GET" || !LIVE.has(path)) return res;
   if (!(res.headers.get("content-type") || "").includes("text/html")) return res;
 
@@ -52,3 +55,18 @@ export const onRequest: PagesFunction = async (ctx) => {
     return res;
   }
 };
+
+/** /weather: write the latest reports into the page (no client JS needed). */
+async function withWeather(res: Response, kv: KV): Promise<Response> {
+  try {
+    const reports = await within(listReports(kv, 12), 1500);
+    if (!reports || !reports.length) return res;
+    const html = reports.map(reportHtml).join("");
+    const out = new HTMLRewriter().on('[data-live-html="weather"]', { element: (el) => { el.setInnerContent(html, { html: true }); } }).transform(res);
+    const h = new Headers(out.headers);
+    h.set("cache-control", "public, max-age=0, s-maxage=300");
+    return new Response(out.body, { status: out.status, headers: h });
+  } catch {
+    return res;
+  }
+}

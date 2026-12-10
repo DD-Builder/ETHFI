@@ -1,13 +1,19 @@
 ---
 const year = new Date().getFullYear();
+const links = [
+  ["/weather", "Weekly weather"],
+  ["/glossary", "Glossary"],
+  ["/how-we-earn", "How we earn"],
+  ["/disclaimer", "Disclaimer"],
+  ["/privacy", "Privacy"],
+  ["/widget", "Gas widget for your site"],
+  ["/domain", "Domain inquiries"],
+];
 ---
 <footer class="foot">
   <div class="row">
     <span>ethfi — Ethereum, plainly explained. · Fair winds.</span>
-    <span>
-      <a href="/how-we-earn">How we earn</a> · <a href="/disclaimer">Disclaimer</a> · <a href="/privacy">Privacy</a> ·
-      <a href="/widget">Gas widget for your site</a> · <a href="/domain">Domain inquiries</a>
-    </span>
+    <span class="foot-links">{links.map(([href, label]) => <a href={href}>{label}</a>)}</span>
   </div>
   <div class="row">
     <span>Independent — not affiliated with ether.fi or any exchange.</span>
