@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 const { mockApi } = createRequire(import.meta.url)("./mockapi.cjs") as { mockApi: (p: Page, o?: object) => Promise<void> };
 
 const PAGES = ["/", "/gas", "/yields", "/wallets", "/guides", "/guides/start-here", "/guides/crypto-taxes-us",
-  "/about", "/how-we-earn", "/disclaimer", "/privacy", "/domain", "/widget", "/atis", "/embed/gas"];
+  "/about", "/how-we-earn", "/disclaimer", "/privacy", "/domain", "/widget", "/atis", "/embed/gas", "/weather", "/glossary"];
 
 test("security headers and footer trust lines", async ({ page }) => {
   const res = await page.goto("/");
@@ -157,3 +157,18 @@ for (const path of PAGES) {
     await ctx.close();
   });
 }
+
+test("weather page shows placeholder without stored reports", async ({ page }) => {
+  await page.goto("/weather");
+  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator('[data-live-html="weather"]')).toBeVisible();
+  await expect(page.locator('a[href="/feed/weather.xml"], a[href="/feed/weather"]').first()).toBeVisible();
+});
+
+test("glossary renders terms and feeds are valid XML", async ({ page, request }) => {
+  await page.goto("/glossary");
+  expect(await page.locator("dl.glx dt").count()).toBeGreaterThan(40);
+  const feed = await request.get("/feed/guides.xml");
+  expect(feed.status()).toBe(200);
+  expect(await feed.text()).toContain("<rss");
+});

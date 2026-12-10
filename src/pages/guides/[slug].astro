@@ -14,7 +14,12 @@ const words = (g.body ?? "").split(/\s+/).length;
 const minutes = Math.max(1, Math.round(words / 220));
 const reviewed = g.data.reviewed.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 ---
-<Base title={g.data.title} description={g.data.summary} affiliate={g.data.affiliate}>
+<Base title={g.data.title} description={g.data.summary} affiliate={g.data.affiliate} image={`/og/${g.id}.png`} jsonLd={[
+  { "@type": "Article", headline: g.data.title, description: g.data.summary, dateModified: g.data.reviewed.toISOString().slice(0, 10), url: `https://ethfi.xyz/guides/${g.id}`, image: `https://ethfi.xyz/og/${g.id}.png`, author: { "@id": "https://ethfi.xyz/#org" }, publisher: { "@id": "https://ethfi.xyz/#org" }, isAccessibleForFree: true },
+  { "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Guides", item: "https://ethfi.xyz/guides" },
+    { "@type": "ListItem", position: 2, name: g.data.title, item: `https://ethfi.xyz/guides/${g.id}` } ] },
+]}>
   <div class="page-head narrow">
     <span class="lbl eyebrow"><a href="/guides" style="text-decoration:none">Guides</a> · {String(g.data.order).padStart(2, "0")}</span>
     <h1 style="font-size:52px">{g.data.title}</h1>
