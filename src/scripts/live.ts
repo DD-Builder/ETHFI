@@ -52,6 +52,7 @@ onUpdate((s) => {
   }
   if (p) {
     setAll("ethusd", fmtUsd(p.usd));
+    if (s.price?.status === "ok") setAll("price-src", s.price.source);
     setAll("eth-change", (p.change24h > 0 ? "+" : "") + p.change24h.toFixed(2) + "% today");
   } else if (s.price) setAll("ethusd", "—");
   if (c && p) setAll("sendusd", fmtUsd(costUsd(21000, c.baseFeeGwei, p.usd)));

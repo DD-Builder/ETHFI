@@ -30,6 +30,7 @@ export function liveValues(chain: Result<Chain> | null, price: Result<Price> | n
   if (p) {
     out.ethusd = fmtUsd(p.usd);
     out["eth-change"] = (p.change24h > 0 ? "+" : "") + p.change24h.toFixed(2) + "% today";
+    if (price?.status === "ok") out["price-src"] = price.source;
   }
   if (c && p) out.sendusd = fmtUsd(costUsd(21000, c.baseFeeGwei, p.usd));
   return out;

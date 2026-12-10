@@ -12,6 +12,26 @@ describe("getPrice", () => {
   it("is unavailable on garbage", async () => {
     expect((await getPrice(fakeFetch(() => ({ ethereum: {} })))).status).toBe("unavailable");
   });
+  it("falls back to Kraken when CoinGecko refuses", async () => {
+    const r = await getPrice(fakeFetch((url) => url.includes("coingecko")
+      ? new Response("rate limited", { status: 429 })
+      : url.includes("kraken") ? { error: [], result: { XETHZUSD: { c: ["3300.00", "0.1"], o: "3000.00" } } } : { last: "1", open: "1" }));
+    expect(r.status === "ok" && r.source).toBe("Kraken");
+    expect(r.status === "ok" && r.data.usd).toBe(3300);
+    expect(r.status === "ok" && Math.round(r.data.change24h)).toBe(10);
+  });
+  it("falls back to Coinbase Exchange when the first two fail", async () => {
+    const r = await getPrice(fakeFetch((url) => url.includes("coinbase")
+      ? { open: "2000", last: "1900", high: "2100", low: "1800", volume: "1" }
+      : url.includes("kraken") ? { error: ["EGeneral:Too many requests"], result: {} } : new Response("no", { status: 403 })));
+    expect(r.status === "ok" && r.source).toBe("Coinbase Exchange");
+    expect(r.status === "ok" && r.data.change24h).toBeCloseTo(-5);
+  });
+  it("sends a user agent", async () => {
+    let ua = "";
+    await getPrice((async (_u: any, init?: RequestInit) => { ua = (init?.headers as any)["user-agent"]; return new Response(JSON.stringify({ ethereum: { usd: 1 } })); }) as typeof fetch);
+    expect(ua).toContain("ethfi.xyz");
+  });
 });
 
 describe("isRestricted", () => {
