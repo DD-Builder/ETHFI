@@ -31,6 +31,7 @@ async function apiCheck(path, test) {
 await apiCheck("/api/chain", (b) => (b.data?.blockNumber > 0 ? "" : "no block number"));
 await apiCheck("/api/price", (b) => (b.data?.usd > 0 ? "" : "no ETH price"));
 await apiCheck("/api/yields", (b) => (Array.isArray(b.data) && b.data.length ? "" : "no pools matched"));
+await apiCheck("/api/rates", (b) => (Array.isArray(b.data) && b.data.length >= 3 ? "" : "too few markets"));
 await apiCheck("/api/geo", (b) => (typeof b.restricted === "boolean" ? "" : "missing restricted flag"));
 await apiCheck("/api/weather", (b) => (Array.isArray(b.reports) ? "" : "unexpected shape"));
 

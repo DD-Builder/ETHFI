@@ -9,7 +9,7 @@ const RULES: [Persona, RegExp][] = [
   ["Buyer", /choosing-an-exchange|^aff:(coinbase|kraken)/],
   ["Protector", /\/wallets|hardware-wallet|recovery-phrase|avoid-scams|token-approvals|^aff:(ledger|trezor)/],
   ["Staker", /yields|staking/],
-  ["DeFi explorer", /defi|layer-2/],
+  ["DeFi explorer", /defi|layer-2|^\/rates/],
   ["Fee watcher", /^\/gas|\/convert|\/weather|\/atis|\/embed/],
   ["Learner", /start-here|\/guides|glossary|eth-etfs|first-transaction|gas-fees/],
 ];

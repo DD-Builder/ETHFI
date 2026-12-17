@@ -1,8 +1,8 @@
 ---
 title: "DeFi, plainly: what it is and how to check before you use it"
-summary: "What decentralized finance on Ethereum actually is, the main kinds of apps, the ways people lose money, a ten-point check before you connect your wallet, and how US taxes treat it."
+summary: "What decentralized finance on Ethereum actually is, the main kinds of apps, what lending and borrowing pay right now, the ways people lose money, a ten-point check before you connect your wallet, and how US taxes treat it."
 order: 9
-reviewed: 2026-12-10
+reviewed: 2026-12-17
 affiliate: true
 partners: [ledger, trezor]
 nextSteps: [tax, protect]
@@ -28,12 +28,43 @@ That is the trade: more control and fewer gatekeepers, in exchange for carrying 
 ## The main kinds of DeFi app
 
 - **Swaps (decentralized exchanges).** Trade one token for another directly from your wallet. Prices come from pools of tokens that other people have deposited, not from an order book. Uniswap is the best-known example.
-- **Lending and borrowing.** Deposit tokens to earn interest from borrowers, or deposit collateral and borrow against it. If your collateral falls in value, the contract sells it automatically (a **liquidation**). Aave is the best-known example.
+- **Lending and borrowing.** Deposit tokens to earn interest from borrowers, or deposit collateral and borrow against it. If your collateral falls in value, the contract sells it automatically (a **liquidation**). Aave is the best-known example. Live rates are on [DeFi lend and borrow rates](/rates).
 - **Stablecoins.** Tokens designed to stay at one US dollar. Some are backed by cash and short-term bonds held by a company (USDC, for example); others are backed by crypto locked in contracts. Both kinds have broken their peg before.
 - **Liquid staking and restaking.** Stake ETH and receive a token that earns rewards and can be used elsewhere. Covered in [Staking and restaking, explained](/guides/staking-and-restaking) and [staking tokens](/staking-tokens).
 - **Bridges.** Move tokens between Ethereum and other networks. Bridges have been among the largest hacks in crypto history.
 
 Naming an app here is not a recommendation. Age and size are a signal, not a guarantee.
+
+## Lending and borrowing, step by step
+
+Lending is the largest part of DeFi on Ethereum. Aave alone holds close to $20 billion in deposits on Ethereum. Here is how it works.
+
+**Lending.** You deposit a token, say USDC, into a lending pool. You get a receipt token back that grows as borrowers pay interest. You can withdraw any time, as long as the pool has enough that isn't lent out.
+
+**Borrowing.** You deposit something as collateral, usually ETH, then borrow against it, usually a stablecoin. You can only borrow part of what your collateral is worth: the **maximum loan-to-value**, often around 80% for ETH. People borrow to get dollars without selling their ETH, which would be a taxable sale in the US, or to buy more ETH, which is leverage.
+
+**Rates.** Nobody sets the rate by hand. A formula raises both the lending and the borrowing rate as more of the pool is borrowed, and raises them steeply once a pool is nearly all lent out. Borrowers always pay more than lenders earn: not every deposit is lent out, and the app keeps a small cut.
+
+**Liquidation.** Say you deposit 5 ETH at $3,000 (worth $15,000) and borrow $6,000. Your loan-to-value is 40%. If the app's limit is 80%, you hit it if ETH falls to $1,500, a 50% drop. Past that point, part of your ETH is sold to repay the loan, and you pay a penalty, often 5% or more of what's sold. The [borrowing check on the rates page](/rates#bc-h) works this out for any amount.
+
+## What DeFi pays right now
+
+On December 17, 2026, the largest lending apps on Ethereum (Aave, Spark and Compound) paid and charged roughly this, from interest alone:
+
+| | Lend (earn) | Borrow (pay) |
+|---|---|---|
+| Stablecoins (USDC, USDT, DAI, USDS) | about 2.1% to 4.2% a year | about 3.3% to 4.8% a year |
+| ETH | about 1.4% to 1.5% a year | about 1.9% to 2.0% a year |
+| Sky savings rate (sUSDS) | 3.8% a year | — |
+| Staking ETH (Lido, for comparison) | about 2.3% a year | — |
+
+These change constantly; the [live rates page](/rates) updates every hour from DefiLlama's public data. Three things stand out:
+
+- **Stablecoin lending pays more than ETH lending**, because far more people want to borrow dollars than ETH.
+- **Staking ETH pays more than lending it.** Most ETH in lending pools is there as collateral, not to earn.
+- **Compare with what a bank savings account or short-term US Treasury bills pay today.** Those carry no smart-contract risk. If a DeFi rate is only a little higher, ask what the extra is paying you for.
+
+Anything advertised far above these ranges is usually paid in reward tokens that can stop or fall in price, comes from a small or new pool, or uses borrowed money ("looping"). Each of those adds risk, which is where the extra comes from.
 
 ## How people lose money in DeFi
 
@@ -45,7 +76,7 @@ Most losses fall into a few patterns:
 4. **Admin keys.** Many contracts can be upgraded or paused by a small group. That can protect users in an emergency, or it can be how a team takes the money.
 5. **Liquidation.** Borrowing against volatile collateral can wipe out your position in a fast market, even if the price recovers an hour later.
 6. **Depegs.** Stablecoins and staking tokens can trade below what they're meant to be worth, especially in a panic, just when you want to sell.
-7. **Yields that are too good.** A high rate is paid by someone. If you can't explain where it comes from, the answer is often newer depositors or freshly printed tokens.
+7. **Yields that are too good.** A high rate is paid by someone. If you can't explain where it comes from, the answer is often newer depositors or freshly printed tokens. Compare any offer with [the live rates](/rates) at the largest apps.
 
 ## A ten-point check before you connect your wallet
 

@@ -3,7 +3,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { createRequire } from "node:module";
 const { mockApi } = createRequire(import.meta.url)("./mockapi.cjs") as { mockApi: (p: Page, o?: object) => Promise<void> };
 
-const PAGES = ["/", "/gas", "/yields", "/wallets", "/guides", "/guides/start-here", "/guides/crypto-taxes-us",
+const PAGES = ["/", "/gas", "/yields", "/rates", "/wallets", "/guides", "/guides/start-here", "/guides/crypto-taxes-us",
   "/about", "/how-we-earn", "/disclaimer", "/privacy", "/domain", "/widget", "/atis", "/embed/gas", "/weather", "/glossary", "/convert", "/staking-tokens", "/staking-queue"];
 
 test("security headers and footer trust lines", async ({ page }) => {
@@ -76,6 +76,28 @@ test("yields table sorts by APY", async ({ page }) => {
   await expect(page.locator('th:has(button[data-sort="apy"])')).toHaveAttribute("aria-sort", "descending");
   await page.click('button[data-sort="apy"]');
   await expect(page.locator("#ybody tr").first()).toContainText("cbETH");
+});
+
+test("DeFi rates: tiles, filter, sort and borrowing check", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/rates");
+  await expect(page.locator("#t-se")).toHaveText("3.3–3.8%");
+  await expect(page.locator("#t-eb")).toHaveText("1.9%"); // a range this narrow shows as one number
+  await expect(page.locator("#t-st")).toHaveText("2.7%");
+  await expect(page.locator("#rbody tr").first()).toContainText("ETH");
+  await expect(page.locator("#rbody")).toContainText("+0.50% in rewards");
+  await expect(page.locator("#rbody")).toContainText("Savings rate");
+  await page.click('.rfilter button[data-g="stable"]');
+  await expect(page.locator("#rbody tr")).toHaveCount(3);
+  await page.click('button[data-sort="earn"]');
+  await expect(page.locator("#rbody tr").first()).toContainText("USDS");
+  // Max LTV fills from Aave's live ETH market; 5 ETH at $3,185.40 with $5,000 borrowed.
+  await expect(page.locator("#bc-ltv")).toHaveValue("81");
+  await expect(page.locator("#bc-now")).toHaveText("31.4%");
+  await expect(page.locator("#bc-px")).toHaveText(/\$1,23\d/);
+  await expect(page.locator("#bc-drop")).toHaveText("61%");
+  await page.fill("#bc-usd", "20000");
+  await expect(page.locator("#bc-drop")).toHaveText("Over the limit");
 });
 
 test("gas page costs", async ({ page }) => {
@@ -226,7 +248,7 @@ test("staking explainer covers every token in the yields table", async ({ page }
 test("no clipped numbers or sideways scrolling on phone and desktop widths", async ({ page }) => {
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/", "/gas", "/staking-queue", "/yields", "/convert", "/weather", "/wallets", "/staking-tokens"]) {
+    for (const path of ["/", "/gas", "/staking-queue", "/yields", "/rates", "/convert", "/weather", "/wallets", "/staking-tokens"]) {
       await page.goto(path);
       const r = await page.evaluate(() => ({
         sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,

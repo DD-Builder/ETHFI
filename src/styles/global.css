@@ -533,3 +533,19 @@ ol.rules li strong { display: block; margin-bottom: 4px; }
 .guide-tools .gt-int { color: var(--ambertx); }
 .hero-new { margin-top: 18px; font-size: 14.5px; color: var(--ink2); }
 .hero-new a { color: var(--ink); }
+
+/* DeFi rates page */
+.rfilter { margin: 28px 0 12px; }
+.rfilter .chip { cursor: pointer; color: var(--ink2); }
+.rfilter .chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tag.s { background: var(--amberbg); color: var(--ambertx); }
+#rtable td.util { white-space: nowrap; }
+.ubar { display: inline-block; vertical-align: middle; width: 64px; height: 6px; border-radius: 3px; background: var(--hair); margin-right: 8px; overflow: hidden; }
+.ubar i { display: block; height: 100%; background: var(--mint); border-radius: 3px; }
+.ubar.hot i { background: var(--coral); }
+.bcheck { margin-top: 32px; }
+.bc-in { display: flex; flex-wrap: wrap; gap: 14px 22px; margin: 18px 0; }
+.bc-in label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink2); }
+.bc-in input { width: 150px; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--hair); background: var(--glass); color: var(--ink); font: 400 17px var(--f-mono); }
+.bc-out .v.risk { color: var(--coraltx); }
+.rtiles .ro .v { white-space: nowrap; font-size: clamp(20px, 2.4vw, 30px); }

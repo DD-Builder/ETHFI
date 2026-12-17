@@ -16,6 +16,7 @@ const pages = [
   { slug: "gas", eyebrow: "LIVE · CONDITIONS", title: "Is now a good time <b>to send?</b>" },
   { slug: "weather", eyebrow: "WEEKLY · NETWORK WEATHER", title: "The week on Ethereum, <b>in one look.</b>" },
   { slug: "yields", eyebrow: "STAKING · RANGE", title: "Staking yields, <b>with the risks.</b>" },
+  { slug: "rates", eyebrow: "LIVE · DEFI LENDING", title: "Lend and borrow rates, <b>with the catch.</b>" },
   { slug: "wallets", eyebrow: "HARDWARE WALLETS", title: "Ledger vs Trezor, <b>honestly compared.</b>" },
   { slug: "convert", eyebrow: "TOOLS · CONVERTER", title: "ETH, gwei, wei, <b>dollars.</b>" },
   { slug: "staking-queue", eyebrow: "LIVE · BEACON CHAIN", title: "The staking queue, <b>right now.</b>" },

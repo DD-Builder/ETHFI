@@ -1,0 +1,165 @@
+---
+import Base from "../layouts/Base.astro";
+import NextSteps from "../components/NextSteps.astro";
+import Faq from "../components/Faq.astro";
+import { RATES_FAQ, faqJsonLd } from "../data/faqs";
+---
+<Base image="/og/rates.png" title="DeFi lending and borrowing rates on Ethereum, live" description="Live interest rates for lending and borrowing ETH, USDC, USDT, DAI and USDS on Aave, Spark, Compound and the Sky savings rate, with how full each pool is and a borrowing check. Rates change constantly and are never promised." jsonLd={[
+  faqJsonLd(RATES_FAQ),
+  { "@type": "WebPage", name: "DeFi lending and borrowing rates", url: "https://ethfi.xyz/rates", description: "Live Ethereum lending and borrowing rates from the largest DeFi lending apps.", publisher: { "@id": "https://ethfi.xyz/#org" } },
+]}>
+  <div class="page-head">
+    <span class="lbl eyebrow">Live · DeFi lending</span>
+    <h1>Lend and borrow rates, <b>with the catch.</b></h1>
+    <p>What the largest lending apps on Ethereum pay depositors and charge borrowers right now. Rates move with demand, every few seconds. None of them is promised, and none of them is risk-free.</p>
+  </div>
+
+  <section aria-labelledby="now-h" class="card panel">
+    <h2 id="now-h" class="lbl">Right now</h2>
+    <div class="qtiles rtiles" style="margin-top:14px">
+      <div class="ro"><span class="lbl">Lend stablecoins</span><span class="v" id="t-se">—</span><span class="s">a year, from interest</span></div>
+      <div class="ro"><span class="lbl">Borrow stablecoins</span><span class="v" id="t-sb">—</span><span class="s">a year</span></div>
+      <div class="ro"><span class="lbl">Lend ETH</span><span class="v" id="t-ee">—</span><span class="s">a year</span></div>
+      <div class="ro"><span class="lbl">Borrow ETH</span><span class="v" id="t-eb">—</span><span class="s">a year</span></div>
+      <div class="ro"><span class="lbl">Stake ETH (Lido)</span><span class="v" id="t-st">—</span><span class="s">for comparison</span></div>
+    </div>
+    <p class="src">Source: DefiLlama · updated <span id="r-ago">—</span> · Main markets on Ethereum with over $5M deposited · Reward-token payouts shown separately · Not financial advice.</p>
+  </section>
+
+  <div class="chips rfilter" role="group" aria-label="Show">
+    <button class="chip on" data-g="all" aria-pressed="true">All</button>
+    <button class="chip" data-g="stable" aria-pressed="false">Stablecoins</button>
+    <button class="chip" data-g="eth" aria-pressed="false">ETH</button>
+  </div>
+  <div class="card tablebox">
+    <table class="data" id="rtable">
+      <thead><tr>
+        <th scope="col">Asset</th><th scope="col">App</th>
+        <th scope="col" aria-sort="none"><button data-sort="earn">Lend APY ↕</button></th>
+        <th scope="col" aria-sort="none"><button data-sort="borrow">Borrow APY ↕</button></th>
+        <th scope="col" aria-sort="descending"><button data-sort="suppliedUsd">Deposited ↕</button></th>
+        <th scope="col" aria-sort="none"><button data-sort="util">Lent out ↕</button></th>
+      </tr></thead>
+      <tbody id="rbody"><tr><td colspan="6" class="unavail">Loading rates…</td></tr></tbody>
+    </table>
+  </div>
+  <p class="src">"Lent out" is how much of the pool is borrowed. Above about 90%, rates jump and lenders may have to wait to withdraw. App names link to each app's official site; we earn nothing from any of them.</p>
+
+  <section aria-labelledby="bc-h" class="card panel bcheck">
+    <h2 id="bc-h" class="h3">Borrowing against ETH? Check the drop first.</h2>
+    <p class="small" style="color:var(--ink2);margin-top:6px">Each app sells your ETH automatically if your loan grows too large compared with it. This shows how far ETH could fall before you hit the limit.</p>
+    <div class="bc-in">
+      <label>ETH deposited<input id="bc-eth" type="number" value="5" min="0" step="0.1" inputmode="decimal" /></label>
+      <label>Dollars borrowed<input id="bc-usd" type="number" value="5000" min="0" step="100" inputmode="decimal" /></label>
+      <label>Max loan-to-value<input id="bc-ltv" type="number" value="80" min="1" max="99" step="1" inputmode="decimal" /></label>
+    </div>
+    <div class="qtiles bc-out">
+      <div class="ro"><span class="lbl">Loan-to-value now</span><span class="v" id="bc-now">—</span></div>
+      <div class="ro"><span class="lbl">Limit hit if ETH falls to</span><span class="v" id="bc-px">—</span></div>
+      <div class="ro"><span class="lbl">That's a drop of</span><span class="v" id="bc-drop">—</span></div>
+    </div>
+    <p class="src" id="bc-note">The max loan-to-value fills in from Aave's live ETH market when it loads. Liquidation happens a little past this limit, at each app's own threshold, and costs a penalty. Prices can fall this far in an hour.</p>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <div class="prose narrow">
+      <h2 id="how-h">How DeFi lending works</h2>
+      <p>A lending app is a pool. Depositors put tokens in. Borrowers take tokens out, but only after locking up something worth more, usually ETH, as <strong>collateral</strong>. Borrowers pay interest, and most of it goes to depositors.</p>
+      <p>There's no credit check and no loan officer. The rate is set by a formula: the more of the pool that is borrowed, the higher both rates go. Past a set point (often 80–92% lent out) rates rise steeply, to pull in new deposits and push borrowers to repay. That's why a rate on this page can double in a day.</p>
+      <h3>Why lending ETH pays less than staking it</h3>
+      <p>Few people borrow ETH, so lending it earns little. Most ETH in these pools sits there as collateral for stablecoin loans. Staking pays Ethereum's own network reward instead; see <a href="/yields">staking yields</a> and <a href="/staking-tokens">what staking tokens are</a>.</p>
+      <h3>The savings rate</h3>
+      <p>Sky's savings rate (sUSDS) isn't a loan to other users. Sky, formerly MakerDAO, sets it and pays it from interest on loans across its own system. It can be changed by Sky's governance at any time, and it depends on the USDS stablecoin holding its dollar value.</p>
+      <h3>What's left out, and why</h3>
+      <ul>
+        <li><strong>Reward tokens.</strong> Some apps add extra payouts in their own tokens. Those can stop at any time and their price can fall, so we show the interest rate on its own.</li>
+        <li><strong>Small and new markets.</strong> Pools under $5M, side markets and isolated vaults swing on a single deposit and carry more risk.</li>
+        <li><strong>"Looping".</strong> Borrowing against a staking token to stake more pushes advertised yields far higher. It also multiplies every risk on this page, and a small price gap can wipe it out.</li>
+      </ul>
+      <h3>The risks, in plain words</h3>
+      <ul>
+        <li><strong>Smart-contract risk:</strong> a bug could let someone drain the pool. Audits help; they don't guarantee anything.</li>
+        <li><strong>Liquidation:</strong> if you borrow, a fast price drop can sell your collateral at a penalty, even if the price recovers an hour later.</li>
+        <li><strong>Stablecoin risk:</strong> USDC, USDT, DAI and USDS have each traded below a dollar at times. You're lending the token, not dollars in a bank.</li>
+        <li><strong>Withdrawal delays:</strong> when a pool is nearly all lent out, you may have to wait to get your deposit back.</li>
+        <li><strong>Governance:</strong> a small group can change settings such as rates, limits and which tokens are accepted.</li>
+        <li><strong>No insurance:</strong> there's no FDIC or SIPC cover for any of this.</li>
+      </ul>
+      <p>Interest you earn is generally taxable income in the US, and some actions count as a sale. Read <a href="/guides/defi-explained">DeFi, plainly</a> for a ten-point check before you connect a wallet, and <a href="/guides/token-approvals">token approvals</a> for cleaning up afterwards.</p>
+      <p class="small" style="color:var(--ink2)">We're not affiliated with Aave, Spark, Compound or Sky, and earn nothing from this table. Rows are ranked by data, not by payment.</p>
+    </div>
+  </section>
+  <Faq items={RATES_FAQ} />
+  <NextSteps ids={["tax", "protect"]} heading="Before you lend or borrow" />
+</Base>
+<script>
+  import { onUpdate, priceOk } from "../scripts/store";
+  import { fmtUsd, timeAgo } from "../lib/format";
+  import { borrowCheck, summarize, utilization, type RateRow } from "../lib/rates";
+  type Key = "earn" | "borrow" | "suppliedUsd" | "util";
+  let rows: RateRow[] = [], px: number | null = null, updatedAt = "";
+  let key: Key = "suppliedUsd", dir = -1, group: "all" | "stable" | "eth" = "all", ltvTouched = false;
+  const $ = (id: string) => document.getElementById(id)!;
+  const body = $("rbody");
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const p = (v: number | null) => (v === null ? "—" : `${v.toFixed(2)}%`);
+  const span = (r: { lo: number; hi: number } | null) => (!r ? "—" : r.hi - r.lo < 0.15 ? `${r.lo.toFixed(1)}%` : `${r.lo.toFixed(1)}–${r.hi.toFixed(1)}%`);
+  const val = (r: RateRow, k: Key) => (k === "util" ? utilization(r) : r[k]) ?? -1;
+  function render() {
+    if (!rows.length) return;
+    const list = rows.filter((r) => group === "all" || r.group === group).sort((a, b) => (val(a, key) - val(b, key)) * dir);
+    body.innerHTML = list.map((r) => {
+      const u = utilization(r), hot = u !== null && u >= 0.9;
+      const earn = `${p(r.earn)}${r.rewards ? `<br><span class="small" style="color:var(--soft)">+${r.rewards.toFixed(2)}% in rewards</span>` : ""}`;
+      const borrow = r.borrow === null ? `<span style="color:var(--soft)">${esc(r.note ?? "—")}</span>` : p(r.borrow);
+      const util = u === null ? `<span style="color:var(--soft)">—</span>` : `<span class="ubar${hot ? " hot" : ""}" title="${Math.round(u * 100)}% of deposits are lent out"><i style="width:${(u * 100).toFixed(0)}%"></i></span>${Math.round(u * 100)}%`;
+      return `<tr><td><b style="font-weight:500">${esc(r.asset)}</b><br><span class="tag ${r.group === "eth" ? "l" : "s"}">${r.group === "eth" ? "ETH" : "Stablecoin"}</span></td><td><a href="${esc(r.url)}" rel="noopener" target="_blank">${esc(r.protocol)}</a></td><td class="num">${earn}</td><td class="num">${borrow}</td><td class="num">${fmtUsd(r.suppliedUsd)}</td><td class="num util">${util}</td></tr>`;
+    }).join("");
+    document.querySelectorAll<HTMLElement>("#rtable th[aria-sort]").forEach((th) => {
+      const k = th.querySelector("button")?.dataset.sort;
+      th.setAttribute("aria-sort", k === key ? (dir < 0 ? "descending" : "ascending") : "none");
+    });
+  }
+  function tiles() {
+    const s = summarize(rows);
+    $("t-se").textContent = span(s.stableEarn); $("t-sb").textContent = span(s.stableBorrow);
+    $("t-ee").textContent = span(s.ethEarn); $("t-eb").textContent = span(s.ethBorrow);
+  }
+  function check() {
+    const eth = Number(($("bc-eth") as HTMLInputElement).value), usd = Number(($("bc-usd") as HTMLInputElement).value);
+    const ltv = Number(($("bc-ltv") as HTMLInputElement).value) / 100;
+    const c = px ? borrowCheck(eth, usd, px, ltv) : null;
+    $("bc-now").textContent = c ? `${(c.ltv * 100).toFixed(1)}%` : "—";
+    $("bc-px").textContent = c ? fmtUsd(c.limitPrice) : px ? "—" : "Waiting for price…";
+    $("bc-drop").textContent = c ? (c.overLimit ? "Over the limit" : `${(c.dropPct * 100).toFixed(0)}%`) : "—";
+    $("bc-drop").classList.toggle("risk", !!c && (c.overLimit || c.dropPct < 0.25));
+  }
+  document.querySelectorAll<HTMLButtonElement>("#rtable th button").forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.sort as Key;
+    if (k === key) dir = -dir; else { key = k; dir = -1; }
+    render();
+  }));
+  document.querySelectorAll<HTMLButtonElement>(".rfilter button").forEach((b) => b.addEventListener("click", () => {
+    group = b.dataset.g as typeof group;
+    document.querySelectorAll<HTMLButtonElement>(".rfilter button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    render();
+  }));
+  ["bc-eth", "bc-usd", "bc-ltv"].forEach((id) => $(id).addEventListener("input", () => { if (id === "bc-ltv") ltvTouched = true; check(); }));
+  onUpdate((s) => { const q = priceOk(s); if (q) { px = q.usd; check(); } });
+  const fail = () => (body.innerHTML = '<tr><td colspan="6" class="unavail">Data unavailable</td></tr>');
+  fetch("/api/rates").then((r) => r.json()).then((j) => {
+    if (j.status !== "ok") return fail();
+    rows = j.data; updatedAt = j.updatedAt; render(); tiles();
+    const aave = rows.find((r) => r.id === "aave-eth");
+    if (aave?.maxLtv && !ltvTouched) {
+      ($("bc-ltv") as HTMLInputElement).value = String(Math.round(aave.maxLtv * 100));
+      $("bc-note").textContent = `Max loan-to-value is Aave's live figure for ETH (${Math.round(aave.maxLtv * 100)}%). Change it to match the app you use. Liquidation happens a little past this limit, at each app's own threshold, and costs a penalty. Prices can fall this far in an hour.`;
+      check();
+    }
+  }).catch(fail);
+  fetch("/api/yields").then((r) => r.json()).then((j) => {
+    const lido = j.status === "ok" ? (j.data as { id: string; apy: number }[]).find((y) => y.id === "lido") : null;
+    if (lido) $("t-st").textContent = `${lido.apy.toFixed(1)}%`;
+  }).catch(() => {});
+  setInterval(() => { if (updatedAt) $("r-ago").textContent = timeAgo(updatedAt, Date.now()); }, 1000);
+</script>

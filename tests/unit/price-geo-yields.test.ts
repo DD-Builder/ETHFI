@@ -72,3 +72,48 @@ describe("yields", () => {
     expect(r.status).toBe("ok");
   });
 });
+
+import { pickRates, summarize, utilization, borrowCheck, getRates } from "../../src/lib/rates";
+
+describe("rates", () => {
+  const POOLS = { data: [
+    { pool: "a", chain: "Ethereum", project: "aave-v3", symbol: "USDC", poolMeta: null, tvlUsd: 4e8, apyBase: 3.33, apyReward: null },
+    { pool: "a2", chain: "Ethereum", project: "aave-v3", symbol: "USDC", poolMeta: "Umbrella", tvlUsd: 9e9, apyBase: 9, apyReward: 2 },
+    { pool: "b", chain: "Ethereum", project: "aave-v3", symbol: "WETH", poolMeta: null, tvlUsd: 4e8, apyBase: 1.39, apyReward: 0 },
+    { pool: "c", chain: "Ethereum", project: "sky-lending", symbol: "SUSDS", poolMeta: null, tvlUsd: 3e9, apyBase: 3.8 },
+    { pool: "d", chain: "Arbitrum", project: "aave-v3", symbol: "USDT", poolMeta: null, tvlUsd: 9e9, apyBase: 8 },
+    { pool: "e", chain: "Ethereum", project: "sparklend", symbol: "USDC", poolMeta: null, tvlUsd: 1e6, apyBase: 20 },
+    { pool: "f", chain: "Ethereum", project: "random-lend", symbol: "USDC", poolMeta: null, tvlUsd: 9e9, apyBase: 30 },
+  ] };
+  const LB = [
+    { pool: "a", apyBaseBorrow: 4.43, totalSupplyUsd: 2.8e9, totalBorrowUsd: 2.4e9, ltv: 0 },
+    { pool: "b", apyBaseBorrow: 1.96, totalSupplyUsd: 3.2e9, totalBorrowUsd: 2.7e9, ltv: 0.81 },
+    { pool: "e", apyBaseBorrow: 21, totalSupplyUsd: 2e6, totalBorrowUsd: 1.9e6, ltv: 0 },
+  ];
+  it("keeps only curated main markets on Ethereum, big enough to matter", () => {
+    const rows = pickRates(POOLS, LB);
+    expect(rows.map((r) => r.id)).toEqual(["aave-eth", "sky-usds", "aave-usdc"]);
+    expect(rows[0]).toMatchObject({ earn: 1.39, borrow: 1.96, suppliedUsd: 3.2e9, maxLtv: 0.81, rewards: null });
+    expect(rows[1]).toMatchObject({ borrow: null, borrowedUsd: null });
+    expect(rows[2].maxLtv).toBeNull();
+    expect(utilization(rows[2])).toBeCloseTo(2.4 / 2.8);
+    expect(utilization(rows[1])).toBeNull();
+  });
+  it("summarizes ranges by group", () => {
+    const s = summarize(pickRates(POOLS, LB));
+    expect(s.stableEarn).toEqual({ lo: 3.33, hi: 3.8 });
+    expect(s.ethBorrow).toEqual({ lo: 1.96, hi: 1.96 });
+  });
+  it("works out the borrowing limit", () => {
+    const c = borrowCheck(5, 6000, 3000, 0.8)!;
+    expect(c.ltv).toBeCloseTo(0.4);
+    expect(c.limitPrice).toBeCloseTo(1500);
+    expect(c.dropPct).toBeCloseTo(0.5);
+    expect(c.overLimit).toBe(false);
+    expect(borrowCheck(1, 3000, 3000, 0.8)!.overLimit).toBe(true);
+    expect(borrowCheck(0, 1, 3000, 0.8)).toBeNull();
+  });
+  it("is unavailable when the source fails or matches too little", async () => {
+    expect((await getRates(fakeFetch(() => ({ data: [] })))).status).toBe("unavailable");
+  });
+});

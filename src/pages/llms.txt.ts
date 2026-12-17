@@ -14,6 +14,7 @@ Every live number shows its source and freshness; when a source fails the site s
 - [Gas tracker](${S}/gas): live Ethereum base fee, cost to send ETH, tokens or swap in US dollars, and whether now is a good time to send
 - [Network weather](${S}/weather): weekly summary of fees, cheapest hours, layer 2 blob traffic, beacon chain finality and the staking entry queue
 - [Staking yields](${S}/yields): liquid staking and restaking tokens side by side with live APY, size and main risk
+- [DeFi lending and borrowing rates](${S}/rates): live lend and borrow APY for ETH, USDC, USDT, DAI and USDS on Aave, Spark and Compound, plus the Sky savings rate; pool utilization and a liquidation-distance calculator
 - [Unit converter and fee calculator](${S}/convert): exact ETH, gwei, wei and USD conversion; transaction cost from gas and gas price
 
 ## Explainers
