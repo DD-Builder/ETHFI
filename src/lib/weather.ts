@@ -6,6 +6,9 @@
 import { THRESHOLDS, costUsd } from "./gas";
 import { fmtGwei, fmtUsd } from "./format";
 import type { YieldRow } from "./yields";
+import { summarize as rateRanges, type RateRow } from "./rates";
+type Range = { lo: number; hi: number };
+const rng = (r: Range | null) => (!r ? "—" : r.hi - r.lo < 0.15 ? `${r.lo.toFixed(1)}%` : `${r.lo.toFixed(1)}–${r.hi.toFixed(1)}%`);
 import { queueDays } from "./beacon";
 
 /** [unix seconds, base fee gwei, block load 0..1, ETH price USD or null, blobs in the block (newer samples)] */
@@ -31,6 +34,8 @@ export interface Report {
   sendUsd: { min: number; max: number } | null;
   price: { start: number; end: number; changePct: number } | null;
   yields: { name: string; symbol: string; apy: number; kind: string }[] | null;
+  /** DeFi lending ranges at week's end (percent a year). Missing on older reports. */
+  lending?: { stableEarn: Range | null; stableBorrow: Range | null; ethBorrow: Range | null } | null;
   /** Blobs per block (layer-2 data posted to mainnet). Missing on older reports. */
   blobs?: { avg: number; max: number } | null;
   /** Beacon chain health from hourly checks. Missing on older reports. */
@@ -92,7 +97,7 @@ export function headlineFor(levels: Report["levels"]): string {
 export function summarize(
   all: Sample[],
   range: { id: string; start: Date; end: Date },
-  extras: { yields?: YieldRow[] | null; guide?: { href: string; title: string } | null; now?: Date; beacon?: BeaconSample[]; partial?: boolean } = {},
+  extras: { yields?: YieldRow[] | null; rates?: RateRow[] | null; guide?: { href: string; title: string } | null; now?: Date; beacon?: BeaconSample[]; partial?: boolean } = {},
 ): Report | null {
   const s0 = range.start.getTime() / 1000, s1 = range.end.getTime() / 1000;
   const samples = all.filter(([t, g, r]) => t >= s0 && t < s1 && Number.isFinite(g) && g >= 0 && Number.isFinite(r)).sort((a, b) => a[0] - b[0]);
@@ -153,6 +158,7 @@ export function summarize(
     sendUsd,
     price,
     yields: extras.yields ? extras.yields.slice(0, 3).map((y) => ({ name: y.name, symbol: y.symbol, apy: y.apy, kind: y.kind })) : null,
+    ...(extras.rates?.length ? { lending: (({ stableEarn, stableBorrow, ethBorrow }) => ({ stableEarn, stableBorrow, ethBorrow }))(rateRanges(extras.rates)) } : {}),
     guide: extras.guide ?? null,
     blobs,
     beacon,
@@ -209,6 +215,13 @@ export function emailMarkdown(r: Report, site = "https://ethfi.xyz"): string {
         `\n\nRisks for each, in one sentence: ${site}/yields`,
     );
   }
+  if (r.lending) {
+    parts.push(
+      `**DeFi lending, at the end of the week** (Aave, Spark, Compound and the Sky savings rate; variable, never promised):\n` +
+        `- Lend stablecoins: ${rng(r.lending.stableEarn)} · borrow: ${rng(r.lending.stableBorrow)}\n- Borrow ETH: ${rng(r.lending.ethBorrow)}\n\n` +
+        `Every market, and how far ETH could fall before a loan is liquidated: ${site}/rates`,
+    );
+  }
   if (r.guide) parts.push(`**Worth a read this week:** [${r.guide.title}](${site}${r.guide.href})`);
   parts.push(`Live conditions any time: ${site}/gas\n\nFair winds,\nethfi\n\n*Independent; not affiliated with ether.fi or any exchange. Not financial advice.*`);
   return parts.join("\n\n");
@@ -239,6 +252,9 @@ export function reportHtml(r: Report): string {
   const ys = r.yields?.length
     ? `<p class="small" style="margin-top:12px">Staking at week's end: ${r.yields.map((y) => `${esc(y.symbol)} ${y.apy.toFixed(2)}%`).join(" · ")} · <a href="/yields">risks</a></p>`
     : "";
+  const lend = r.lending
+    ? `<p class="small" style="margin-top:6px">Lending at week's end: stablecoins earn ${rng(r.lending.stableEarn)}, cost ${rng(r.lending.stableBorrow)} to borrow · <a href="/rates">live rates</a></p>`
+    : "";
   const g = r.guide ? `<p class="small" style="margin-top:6px">Worth a read: <a href="${esc(r.guide.href)}">${esc(r.guide.title)}</a></p>` : "";
   const bar = (["cavu", "fair", "marginal"] as const)
     .filter((k) => r.levels[k] > 0)
@@ -249,7 +265,7 @@ export function reportHtml(r: Report): string {
 <h2 style="font-size:28px;margin:8px 0 12px">${esc(r.headline)}.</h2>
 <div class="wxbar" role="img" aria-label="Share of time: CAVU ${pct(r.levels.cavu)}, fair ${pct(r.levels.fair)}, marginal ${pct(r.levels.marginal)}">${bar}</div>
 <ul style="margin-top:14px;padding-left:1.2em;display:grid;gap:4px">${lines(r).map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
-${ys}${g}
+${ys}${lend}${g}
 </article>`;
 }
 

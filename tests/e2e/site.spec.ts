@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 const { mockApi } = createRequire(import.meta.url)("./mockapi.cjs") as { mockApi: (p: Page, o?: object) => Promise<void> };
 
 const PAGES = ["/", "/gas", "/yields", "/rates", "/wallets", "/guides", "/guides/start-here", "/guides/crypto-taxes-us",
-  "/about", "/how-we-earn", "/disclaimer", "/privacy", "/domain", "/widget", "/atis", "/embed/gas", "/weather", "/glossary", "/convert", "/staking-tokens", "/staking-queue"];
+  "/about", "/how-we-earn", "/disclaimer", "/privacy", "/domain", "/widget", "/atis", "/embed/gas", "/embed/rates", "/weather", "/glossary", "/convert", "/staking-tokens", "/staking-queue"];
 
 test("security headers and footer trust lines", async ({ page }) => {
   const res = await page.goto("/");
@@ -98,6 +98,17 @@ test("DeFi rates: tiles, filter, sort and borrowing check", async ({ page }) => 
   await expect(page.locator("#bc-drop")).toHaveText("61%");
   await page.fill("#bc-usd", "20000");
   await expect(page.locator("#bc-drop")).toHaveText("Over the limit");
+});
+
+test("rates widget embeds anywhere and shows ranges", async ({ page, request }) => {
+  const e = await request.get("/embed/rates");
+  expect(e.headers()["content-security-policy"]).toContain("frame-ancestors *");
+  await mockApi(page);
+  await page.goto("/embed/rates");
+  await expect(page.locator("#se")).toHaveText("3.3–3.8%");
+  await expect(page.locator("a.via")).toHaveAttribute("href", "https://ethfi.xyz/rates");
+  await page.goto("/widget");
+  await expect(page.locator("pre").nth(1)).toContainText("https://ethfi.xyz/embed/rates");
 });
 
 test("gas page costs", async ({ page }) => {

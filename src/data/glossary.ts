@@ -75,6 +75,7 @@ export const GLOSSARY: Term[] = [
     links: [
       { href: "/yields", label: "Yields" },
       { href: "/guides/staking-and-restaking", label: "Staking and restaking" },
+      { href: "/rates", label: "Lend and borrow rates" }
     ],
   },
   {
@@ -145,6 +146,18 @@ export const GLOSSARY: Term[] = [
     ],
   },
   {
+    slug: "collateral",
+    term: "Collateral",
+    short: "What you lock up to borrow in DeFi. If its value falls too far compared with your loan, it can be sold automatically.",
+    body:
+      "DeFi lending apps don't check your credit. Instead you deposit something worth more than you borrow, usually ETH, and the app holds it until you repay.\n\n" +
+      "If the collateral's value falls far enough, part of it is sold to repay the loan. That is a liquidation.",
+    links: [
+      { href: "/rates", label: "Lend and borrow rates" },
+      { href: "/guides/defi-explained", label: "DeFi, plainly" },
+    ],
+  },
+  {
     slug: "cost-basis",
     term: "Cost basis",
     short: "What you paid for an asset, including fees, used to work out your gain or loss when you sell or spend it.",
@@ -167,6 +180,7 @@ export const GLOSSARY: Term[] = [
       { href: "/guides/defi-explained", label: "DeFi, plainly" },
       { href: "/yields", label: "Yields" },
       { href: "/guides/avoid-scams", label: "Avoid scams" },
+      { href: "/rates", label: "Lend and borrow rates" }
     ],
   },
   {
@@ -177,7 +191,7 @@ export const GLOSSARY: Term[] = [
       "Stablecoins aim to stay at $1. Liquid staking tokens aim to trade close to the ETH they represent. A depeg is when the market price drifts away from that target.\n\n" +
       "Depegs can be brief, caused by a rush of sellers, or lasting, caused by a real problem with the backing. Selling during a depeg can lock in a loss.\n\n" +
       "A token's design and backing matter more than its name. Something called stable can still lose value.",
-    links: [{ href: "/guides/staking-and-restaking", label: "Staking and restaking" }],
+    links: [{ href: "/guides/staking-and-restaking", label: "Staking and restaking" }, { href: "/rates", label: "Lend and borrow rates" }],
   },
   {
     slug: "drainer",
@@ -360,6 +374,28 @@ export const GLOSSARY: Term[] = [
     ],
   },
   {
+    slug: "liquidation",
+    term: "Liquidation",
+    short: "When a lending app sells a borrower's collateral automatically because the loan has grown too large compared with it.",
+    body:
+      "Each lending app sets a threshold. If a fall in the collateral's price pushes a loan past it, anyone can repay part of the loan and take some of the collateral at a discount. The borrower pays that discount as a penalty, often 5% or more.\n\n" +
+      "Liquidations can happen in minutes during a sharp price drop, even if the price recovers soon after. Borrowing less than the maximum leaves more room.",
+    links: [
+      { href: "/rates#bc-h", label: "Borrowing check" },
+      { href: "/guides/defi-explained", label: "DeFi, plainly" },
+    ],
+  },
+  {
+    slug: "loan-to-value",
+    term: "Loan-to-value",
+    aka: ["LTV"],
+    short: "How big a loan is compared with the collateral behind it. $4,000 borrowed against $10,000 of ETH is 40%.",
+    body:
+      "Lending apps set a maximum loan-to-value for each asset, often around 80% for ETH. Past a slightly higher threshold, the loan can be liquidated.\n\n" +
+      "Your loan-to-value rises when the collateral's price falls, or as interest adds to what you owe.",
+    links: [{ href: "/rates#bc-h", label: "Borrowing check" }],
+  },
+  {
     slug: "mainnet",
     term: "Mainnet",
     short: "The main, live Ethereum network, where ETH has real value.",
@@ -539,6 +575,7 @@ export const GLOSSARY: Term[] = [
     links: [
       { href: "/yields", label: "Yields" },
       { href: "/guides/start-here", label: "Start here" },
+      { href: "/rates", label: "Lend and borrow rates" }
     ],
   },
   {
@@ -590,6 +627,15 @@ export const GLOSSARY: Term[] = [
       { href: "/gas", label: "Live gas" },
       { href: "/#check", label: "Check conditions" },
     ],
+  },
+  {
+    slug: "utilization",
+    term: "Utilization",
+    short: "The share of a lending pool's deposits that is currently borrowed. High utilization means higher rates and possible withdrawal delays.",
+    body:
+      "Lending apps set rates by formula. As utilization rises, both the lending and borrowing rates rise, and they rise steeply past a set point, often 80 to 92%.\n\n" +
+      "When a pool is nearly all lent out, lenders may have to wait for borrowers to repay before they can withdraw.",
+    links: [{ href: "/rates", label: "Lend and borrow rates" }],
   },
   {
     slug: "validator",

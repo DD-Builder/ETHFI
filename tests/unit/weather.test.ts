@@ -88,6 +88,18 @@ describe("summarize", () => {
     expect(md.toLowerCase()).not.toContain("guaranteed");
     expect(reportHtml(r)).toContain('id="2026-W50"');
   });
+  it("adds a DeFi lending line when rates are known", () => {
+    const rates = [
+      { id: "aave-usdc", asset: "USDC", group: "stable", protocol: "Aave", url: "", earn: 3.3, rewards: null, borrow: 4.4, suppliedUsd: 1e9, borrowedUsd: 8e8, maxLtv: null },
+      { id: "aave-eth", asset: "ETH", group: "eth", protocol: "Aave", url: "", earn: 1.4, rewards: null, borrow: 1.9, suppliedUsd: 1e9, borrowedUsd: 8e8, maxLtv: 0.8 },
+    ] as const;
+    const r = summarize(week(), range, { rates: rates as any })!;
+    expect(r.lending).toEqual({ stableEarn: { lo: 3.3, hi: 3.3 }, stableBorrow: { lo: 4.4, hi: 4.4 }, ethBorrow: { lo: 1.9, hi: 1.9 } });
+    expect(emailMarkdown(r)).toContain("Lend stablecoins: 3.3%");
+    expect(emailMarkdown(r)).toContain("ethfi.xyz/rates");
+    expect(reportHtml(r)).toContain('href="/rates"');
+    expect(summarize(week(), range, {})!.lending).toBeUndefined();
+  });
 });
 
 describe("shouldAlert", () => {

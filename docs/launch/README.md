@@ -8,6 +8,7 @@ Ready-to-paste copy for launching ethfi.xyz. Everything here is written in a neu
 | [reddit.md](reddit.md) | Drafts for r/ethereum, r/ethfinance (daily thread), r/CryptoCurrency |
 | [social.md](social.md) | Launch post + 4 follow-ups each for Farcaster, X, Bluesky |
 | [outreach.md](outreach.md) | Widget email to bloggers/newsletters, newsletter tip, ethereum.org listing PR |
+| [rates.md](rates.md) | DeFi rates page: Reddit, social thread, weekly "Rates Monday" post, widget pitch email, search targets |
 | [partner-applications.md](partner-applications.md) | Application text for Ledger, Trezor, Koinly, CoinTracker, ZenLedger, Coinbase, Kraken |
 
 ---

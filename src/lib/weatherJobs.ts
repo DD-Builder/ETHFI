@@ -5,6 +5,7 @@
 import { getChain } from "./chain";
 import { getPrice } from "./price";
 import { getYields } from "./yields";
+import { getRates } from "./rates";
 import { getBeacon, lastBeaconError } from "./beacon";
 import { alertEmail, emailMarkdown, emailSubject, isoWeek, postText, previousWeek, shouldAlert, summarize, DAY, type BeaconSample, type Report, type Sample } from "./weather";
 import { appendBeacon, appendSample, getFlag, readBeacon, readSamples, saveReport, setFlag, type KV } from "./weatherStore";
@@ -88,10 +89,11 @@ export async function runSample(env: WeatherEnv, fetchFn: Fetch, now = new Date(
 export async function buildWeekly(env: WeatherEnv, fetchFn: Fetch, now = new Date()): Promise<Report | null> {
   const range = previousWeek(now);
   const s0 = range.start.getTime() / 1000, s1 = range.end.getTime() / 1000;
-  const [samples, beacon, yields] = await Promise.all([readSamples(env.WEATHER, s0, s1), readBeacon(env.WEATHER, s0, s1), getYields(fetchFn)]);
+  const [samples, beacon, yields, rates] = await Promise.all([readSamples(env.WEATHER, s0, s1), readBeacon(env.WEATHER, s0, s1), getYields(fetchFn), getRates(fetchFn)]);
   return summarize(samples, range, {
     beacon,
     yields: yields.status === "ok" ? yields.data : null,
+    rates: rates.status === "ok" ? rates.data : null,
     guide: guideFor(range.id, now),
     now,
   });

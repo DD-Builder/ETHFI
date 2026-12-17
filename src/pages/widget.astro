@@ -1,16 +1,26 @@
 ---
 import Base from "../layouts/Base.astro";
-const snippet = `<iframe src="https://ethfi.xyz/embed/gas" title="Ethereum gas now" width="340" height="140" style="border:0;max-width:100%" loading="lazy"></iframe>`;
+const widgets = [
+  { id: "gas", title: "Ethereum gas now", h: 140, about: "The current base fee, whether it's a good time to send, and what a transfer costs." },
+  { id: "rates", title: "DeFi rates on Ethereum", h: 210, about: "What the largest lending apps pay to lend and charge to borrow stablecoins and ETH, updated hourly." },
+];
+const snip = (w: (typeof widgets)[number]) => `<iframe src="https://ethfi.xyz/embed/${w.id}" title="${w.title}" width="340" height="${w.h}" style="border:0;max-width:100%" loading="lazy"></iframe>`;
 ---
-<Base title="Free gas widget for your site" description="Embed a live Ethereum gas card on your website or blog. Free, no tracking, no cookies, one line of HTML.">
+<Base title="Free Ethereum widgets for your site" description="Embed a live Ethereum gas card or DeFi lending-rates card on your website, blog or newsletter page. Free, no tracking, no cookies, one line of HTML.">
   <div class="page-head narrow">
-    <span class="lbl eyebrow">Widget</span>
-    <h1>Live gas, <b>on your site.</b></h1>
-    <p>A small card showing the current Ethereum base fee, whether it's a good time to send, and what a transfer costs. Free, no cookies, no tracking. It follows your reader's light or dark setting.</p>
+    <span class="lbl eyebrow">Widgets</span>
+    <h1>Live numbers, <b>on your site.</b></h1>
+    <p>Small cards that stay up to date on their own. Free, no cookies, no tracking. They follow your reader's light or dark setting.</p>
   </div>
-  <div class="two narrow" style="grid-template-columns:1fr">
-    <div><span class="lbl">Preview</span><iframe src="/embed/gas" title="Ethereum gas now" width="340" height="140" style="border:0;max-width:100%;margin-top:10px" loading="lazy"></iframe></div>
-    <div><span class="lbl">Paste this</span><pre class="card panel" style="margin-top:10px;white-space:pre-wrap;word-break:break-all;font:400 13px var(--f-mono)"><code>{snippet}</code></pre></div>
-  </div>
+  {widgets.map((w) => (
+    <section class="narrow" style="margin-bottom:36px">
+      <h2 class="h3">{w.title}</h2>
+      <p class="small" style="color:var(--ink2);margin-top:4px">{w.about}</p>
+      <div class="two" style="grid-template-columns:1fr">
+        <div><span class="lbl">Preview</span><iframe src={`/embed/${w.id}`} title={w.title} width="340" height={w.h} style="display:block;border:0;max-width:100%;margin-top:10px" loading="lazy"></iframe></div>
+        <div><span class="lbl">Paste this</span><pre class="card panel" style="margin-top:10px;white-space:pre-wrap;word-break:break-all;font:400 13px var(--f-mono)"><code>{snip(w)}</code></pre></div>
+      </div>
+    </section>
+  ))}
   <p class="note narrow">Free to use on any site. Please keep the "via ethfi.xyz" link. Questions: <a href="mailto:hello@ethfi.xyz">hello@ethfi.xyz</a>.</p>
 </Base>

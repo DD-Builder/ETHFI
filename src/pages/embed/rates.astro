@@ -1,0 +1,43 @@
+---
+import "../../styles/global.css";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" /><meta name="robots" content="noindex" />
+  <title>DeFi lending rates · ethfi</title>
+  <style>
+    body { background: transparent; display: block; min-height: 0; }
+    .w { padding: 16px 18px; border-radius: 18px; max-width: 100%; }
+    .w .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .w .g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-top: 10px; }
+    .w .k { font: 500 10px var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); display: block; }
+    .w .big { font: 300 24px var(--f-wide); font-stretch: 112%; letter-spacing: -0.02em; white-space: nowrap; }
+    .w .via { font: 400 11px var(--f-mono); color: var(--soft); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="card w">
+    <div class="row"><span class="lbl">DeFi rates · Ethereum</span><span class="via" id="ago"></span></div>
+    <div class="g">
+      <div><span class="k">Lend stablecoins</span><span class="big" id="se">—</span></div>
+      <div><span class="k">Borrow stablecoins</span><span class="big" id="sb">—</span></div>
+      <div><span class="k">Lend ETH</span><span class="big" id="ee">—</span></div>
+      <div><span class="k">Borrow ETH</span><span class="big" id="eb">—</span></div>
+    </div>
+    <div class="row" style="margin-top:10px"><span class="via">Aave · Spark · Compound · Sky<br />Variable, never promised</span><a class="via" href="https://ethfi.xyz/rates" target="_blank" rel="noopener">via ethfi.xyz →</a></div>
+  </div>
+  <script>
+    import { summarize } from "../../lib/rates";
+    import { timeAgo } from "../../lib/format";
+    const span = (r: { lo: number; hi: number } | null) => (!r ? "—" : r.hi - r.lo < 0.15 ? `${r.lo.toFixed(1)}%` : `${r.lo.toFixed(1)}–${r.hi.toFixed(1)}%`);
+    fetch("/api/rates").then((r) => r.json()).then((j) => {
+      if (j.status !== "ok") { document.getElementById("se")!.textContent = "Data unavailable"; return; }
+      const s = summarize(j.data);
+      for (const [id, v] of [["se", s.stableEarn], ["sb", s.stableBorrow], ["ee", s.ethEarn], ["eb", s.ethBorrow]] as const) document.getElementById(id)!.textContent = span(v);
+      document.getElementById("ago")!.textContent = timeAgo(j.updatedAt, Date.now());
+    }).catch(() => {});
+  </script>
+</body>
+</html>
